@@ -20,7 +20,7 @@ function Sidebar({ links, active, onSelect, open, onClose }) {
         <div className="mb-6 flex items-center justify-between px-2">
           <span className="text-2xl font-bold">Pahiram</span>
           <button
-            className="text-slate-400 lg:hidden"
+            className="text-muted lg:hidden"
             onClick={onClose}
             aria-label="Close menu"
           >
@@ -40,7 +40,7 @@ function Sidebar({ links, active, onSelect, open, onClose }) {
               className={`flex items-center rounded-full px-4 py-2.5 text-left text-sm ${
                 active === link.name
                   ? "bg-mint font-semibold text-mint-ink"
-                  : "text-slate-300 hover:bg-card"
+                  : "text-soft hover:bg-card"
               }`}
             >
               <i className={`bi ${link.icon} mr-2`}></i>

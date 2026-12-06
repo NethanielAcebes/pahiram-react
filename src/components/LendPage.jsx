@@ -8,16 +8,10 @@ import ItemCard from "./ItemCard";
 import RequestModal from "./RequestModal";
 import { categories, communityRequests } from "../data";
 
-function LendPage() {
+function LendPage({ offers, fulfilling, addOffer, cancelOffer, toggleFulfill }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
-  const [offers, setOffers] = useState([]);
   const [showModal, setShowModal] = useState(false);
-
-  // Called by RequestModal: adds the new offer to the array
-  const handleAddOffer = (newOffer) => {
-    setOffers([...offers, { id: Date.now(), ...newOffer }]);
-  };
 
   const filtered = communityRequests.filter((item) => {
     const matchesCategory = category === "All" || item.category === category;
@@ -54,7 +48,13 @@ function LendPage() {
       ) : (
         <CardGrid>
           {offers.map((o) => (
-            <ItemCard key={o.id} {...o} badge="Offered" />
+            <ItemCard
+              key={o.id}
+              {...o}
+              badge="Offered"
+              removeLabel="Cancel Offer"
+              onRemove={() => cancelOffer(o)}
+            />
           ))}
         </CardGrid>
       )}
@@ -62,7 +62,15 @@ function LendPage() {
       <SectionTitle title="Community Requests to Fulfill" count={filtered.length} />
       <CardGrid>
         {filtered.map((req) => (
-          <ItemCard key={req.id} {...req} badge="Requested" actionLabel="Fulfill Request →" doneLabel="Fulfilling ✓ (tap to cancel)" />
+          <ItemCard
+            key={req.id}
+            {...req}
+            badge="Requested"
+            actionLabel="Fulfill Request →"
+            doneLabel="Fulfilling ✓ (tap to cancel)"
+            active={fulfilling.some((f) => f.id === req.id)}
+            onAction={() => toggleFulfill(req)}
+          />
         ))}
       </CardGrid>
       {filtered.length === 0 && <p className="text-sm text-muted">No requests found.</p>}
@@ -70,7 +78,7 @@ function LendPage() {
       <RequestModal
         open={showModal}
         onClose={() => setShowModal(false)}
-        onSubmit={handleAddOffer}
+        onSubmit={addOffer}
         categories={categories}
         title="Offer an Item"
         submitLabel="Offer Item"

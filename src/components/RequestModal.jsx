@@ -62,7 +62,7 @@ function RequestModal({ open, onClose, onSubmit, categories }) {
       >
         <div className="mb-4 flex items-center justify-between">
           <h6 className="font-bold">Add a New Request</h6>
-          <button type="button" onClick={handleClose} className="text-slate-400">
+          <button type="button" onClick={handleClose} className="text-muted">
             <i className="bi bi-x-lg"></i>
           </button>
         </div>
@@ -87,7 +87,7 @@ function RequestModal({ open, onClose, onSubmit, categories }) {
 
         <div className="grid grid-cols-2 gap-3">
           <Field label="Pickup date">
-            <input type="date" name="date" value={form.date} onChange={handleChange} className={`${inputClass} scheme-dark`} />
+            <input type="date" name="date" value={form.date} onChange={handleChange} className={`${inputClass}`} />
           </Field>
           <Field label="Time">
             <input name="time" value={form.time} onChange={handleChange} placeholder="09:00 - 12:00" className={inputClass} />
@@ -102,7 +102,7 @@ function RequestModal({ open, onClose, onSubmit, categories }) {
         {error && <p className="mb-3 text-sm text-red-400">{error}</p>}
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={handleClose} className="rounded-full border border-slate-600 px-4 py-1.5 text-sm text-slate-300">
+          <button type="button" onClick={handleClose} className="rounded-full border border-outline px-4 py-1.5 text-sm text-soft">
             Cancel
           </button>
           <button type="submit" className="rounded-full bg-mint px-4 py-1.5 text-sm font-semibold text-mint-ink hover:bg-mint-hover">

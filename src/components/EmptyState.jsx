@@ -11,7 +11,7 @@ function EmptyState({ icon, title, text, buttonLabel, onButtonClick }) {
       {buttonLabel && (
         <button
           onClick={onButtonClick}
-          className="rounded-full border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 hover:text-slate-900"
+          className="rounded-full border border-soft px-3 py-1 text-sm hover:bg-tertiary"
         >
           {buttonLabel}
         </button>

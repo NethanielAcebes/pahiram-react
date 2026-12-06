@@ -1,34 +1,54 @@
 import { useState } from "react";
 
-function TopBar({ onMenuClick }) {
+function TopBar({ onMenuClick, notifications, onClear }) {
   // useState: is the bell dropdown open or closed?
   const [bellOpen, setBellOpen] = useState(false);
 
   return (
     <header className="flex items-center border-b border-line px-6 py-3">
-      {/* Burger button: only visible on phones, opens the sidebar */}
       <button
-        className="rounded-md border border-slate-600 px-2.5 py-1 text-slate-400 lg:hidden"
+        className="rounded-md border border-outline px-2.5 py-1 text-muted lg:hidden"
         onClick={onMenuClick}
         aria-label="Open menu"
       >
         <i className="bi bi-list"></i>
       </button>
 
-      {/* Bell button (ml-auto pushes it to the right) */}
       <div className="relative ml-auto">
         <button
           onClick={() => setBellOpen(!bellOpen)}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-600 text-slate-300 hover:bg-card"
+          className="relative flex h-9 w-9 items-center justify-center rounded-full border border-outline text-soft hover:bg-card"
           aria-label="Notifications"
         >
           <i className="bi bi-bell-fill"></i>
+          {/* Red number badge, only shows when there are notifications */}
+          {notifications.length > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+              {notifications.length}
+            </span>
+          )}
         </button>
 
-        {/* Conditional rendering: the dropdown only shows when bellOpen is true */}
         {bellOpen && (
-          <div className="absolute right-0 z-20 mt-2 w-56 rounded-lg border border-cardline bg-card px-4 py-3 text-sm text-muted shadow-lg">
-            No notifications yet.
+          <div className="absolute right-0 z-20 mt-2 w-72 rounded-lg border border-cardline bg-card shadow-lg">
+            <div className="flex items-center justify-between border-b border-cardline px-4 py-2 text-sm">
+              <strong>Notifications</strong>
+              {notifications.length > 0 && (
+                <button onClick={onClear} className="text-xs text-mint">Clear all</button>
+              )}
+            </div>
+
+            {notifications.length === 0 ? (
+              <p className="px-4 py-3 text-sm text-muted">No notifications yet.</p>
+            ) : (
+              <ul className="max-h-72 overflow-y-auto">
+                {notifications.map((n) => (
+                  <li key={n.id} className="border-b border-line px-4 py-2 text-sm last:border-b-0">
+                    {n.text}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </div>

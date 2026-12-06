@@ -8,18 +8,12 @@ import ItemCard from "./ItemCard";
 import RequestModal from "./RequestModal";
 import { categories, availableItems } from "../data";
 
-function BorrowPage() {
+// requests, borrowing and the functions come from App through props
+function BorrowPage({ requests, borrowing, addRequest, cancelRequest, toggleBorrow }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
-  const [requests, setRequests] = useState([]);
   const [showModal, setShowModal] = useState(false);
 
-  // Called by RequestModal: adds the new request to the array
-  const handleAddRequest = (newRequest) => {
-    setRequests([...requests, { id: Date.now(), ...newRequest }]);
-  };
-
-  // Filter by category tab and by search text
   const filtered = availableItems.filter((item) => {
     const matchesCategory = category === "All" || item.category === category;
     const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase());
@@ -53,15 +47,21 @@ function BorrowPage() {
           onButtonClick={() => setShowModal(true)}
         />
       ) : (
-        <CardGrid columns="wide">
+        <CardGrid>
           {requests.map((req) => (
-            <ItemCard key={req.id} {...req} badge="Requested" />
+            <ItemCard
+              key={req.id}
+              {...req}
+              badge="Requested"
+              removeLabel="Cancel Request"
+              onRemove={() => cancelRequest(req)}
+            />
           ))}
         </CardGrid>
       )}
 
       <SectionTitle title="Available Items to Borrow" count={filtered.length} />
-      <CardGrid columns="wide">
+      <CardGrid>
         {filtered.map((item) => (
           <ItemCard
             key={item.id}
@@ -69,6 +69,8 @@ function BorrowPage() {
             badge="Offered"
             actionLabel="Request to Borrow →"
             doneLabel="Requested ✓ (tap to cancel)"
+            active={borrowing.some((b) => b.id === item.id)}
+            onAction={() => toggleBorrow(item)}
           />
         ))}
       </CardGrid>
@@ -77,7 +79,7 @@ function BorrowPage() {
       <RequestModal
         open={showModal}
         onClose={() => setShowModal(false)}
-        onSubmit={handleAddRequest}
+        onSubmit={addRequest}
         categories={categories}
         title="Add a New Request"
         submitLabel="Post Request"

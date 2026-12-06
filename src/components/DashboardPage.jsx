@@ -1,23 +1,20 @@
-// Data for the cards as arrays of objects
-const infoCards = [
-  { icon: "bi-bell-fill", title: "Recent Activity", meta: "0 updates", empty: "No notifications yet. Your activity will show up here." },
-  { icon: "bi-calendar-event", title: "Upcoming Schedule", meta: "Next 7 days", empty: "No scheduled pickups yet." },
-];
+function DashboardPage({ onNavigate, profile, notifications, offers, requests, borrowing, fulfilling }) {
+  // Pickups coming up = what you're borrowing + what you're lending
+  const schedule = [...borrowing, ...fulfilling];
 
-const stats = [
-  { icon: "bi-box2-heart-fill", label: "Active Lends", count: 0, page: "Lend" },
-  { icon: "bi-hand-index-thumb-fill", label: "Active Borrows", count: 0, page: "Borrow" },
-  { icon: "bi-clock-fill", label: "Pending Requests", count: 0, page: "Pending" },
-];
+  // The three number boxes now show real counts
+  const stats = [
+    { icon: "bi-box2-heart-fill", label: "Active Lends", count: fulfilling.length, page: "Lend" },
+    { icon: "bi-hand-index-thumb-fill", label: "Active Borrows", count: borrowing.length, page: "Borrow" },
+    { icon: "bi-clock-fill", label: "Pending Requests", count: offers.length + requests.length, page: "Pending" },
+  ];
 
-// onNavigate comes from App so the buttons can switch pages
-function DashboardPage({ onNavigate }) {
   return (
     <div>
-      {/* Green banner */}
-      <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[1.25rem] bg-linear-to-br from-mint to-teal-300 p-6 text-mint-ink">
+      {/* Banner: the name comes from the profile, so it changes when you edit it */}
+      <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[1.25rem] bg-linear-to-br from-mint to-mint-end p-6 text-mint-ink">
         <div>
-          <h4 className="mb-1 text-2xl font-bold text-emerald-800">Hey there, Nethaniel!</h4>
+          <h4 className="mb-1 text-2xl font-bold">Hey there, {profile.firstName}!</h4>
           <p className="text-sm">Ready to share or borrow something today?</p>
         </div>
         <div className="flex gap-2">
@@ -30,20 +27,46 @@ function DashboardPage({ onNavigate }) {
         </div>
       </section>
 
-      {/* Two cards side by side */}
       <div className="mb-4 grid gap-4 md:grid-cols-2">
-        {infoCards.map((c) => (
-          <div key={c.title} className="card p-4">
-            <div className="mb-4 flex items-center justify-between">
-              <h6 className="font-bold"><i className={`bi ${c.icon} mr-2`}></i>{c.title}</h6>
-              <small className="text-muted">{c.meta}</small>
-            </div>
-            <p className="mb-3 text-center text-sm text-muted">{c.empty}</p>
+        {/* Recent Activity: the latest notifications */}
+        <div className="card p-4">
+          <div className="mb-4 flex items-center justify-between">
+            <h6 className="font-bold"><i className="bi bi-bell-fill mr-2"></i>Recent Activity</h6>
+            <small className="text-muted">{notifications.length} updates</small>
           </div>
-        ))}
+          {notifications.length === 0 ? (
+            <p className="mb-3 text-center text-sm text-muted">No notifications yet. Your activity will show up here.</p>
+          ) : (
+            <ul className="space-y-2 text-sm">
+              {notifications.slice(0, 5).map((n) => (
+                <li key={n.id} className="rounded-lg bg-tertiary px-3 py-2">{n.text}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Upcoming Schedule: pickups from your active transactions */}
+        <div className="card p-4">
+          <div className="mb-4 flex items-center justify-between">
+            <h6 className="font-bold"><i className="bi bi-calendar-event mr-2"></i>Upcoming Schedule</h6>
+            <small className="text-muted">Next 7 days</small>
+          </div>
+          {schedule.length === 0 ? (
+            <p className="mb-3 text-center text-sm text-muted">No scheduled pickups yet.</p>
+          ) : (
+            <ul className="space-y-2 text-sm">
+              {schedule.map((item) => (
+                <li key={item.id} className="rounded-lg bg-tertiary px-3 py-2">
+                  <strong>{item.name}</strong>
+                  <span className="text-muted"> · {item.date} · {item.location}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
 
-      {/* Three number boxes: clicking one opens that page */}
+      {/* Number boxes: click one to open that page */}
       <div className="grid gap-4 md:grid-cols-3">
         {stats.map((s) => (
           <button key={s.label} onClick={() => onNavigate(s.page)} className="card py-4 text-center">

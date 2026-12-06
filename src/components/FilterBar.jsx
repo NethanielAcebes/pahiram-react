@@ -23,7 +23,7 @@ function FilterBar({ search, setSearch, placeholder = "Search items...", categor
               className={`rounded-full px-3 py-1 text-xs ${
                 category === cat
                   ? "bg-mint font-semibold text-mint-ink"
-                  : "border border-slate-600 text-slate-300 hover:bg-card"
+                  : "border border-outline text-soft hover:bg-card"
               }`}
             >
               {cat}

@@ -1,13 +1,10 @@
-import { useState } from "react";
-
-// Icon in the picture box, based on the category
+// Fallback icon by category (items can also have their own icon)
 const categoryIcons = {
   Tech: "bi-laptop",
   Academics: "bi-mortarboard-fill",
-  Utility: "bi-umbrella-fill",
+  Others: "bi-box-seam-fill",
 };
 
-// Small gray label with an icon (date, time, location)
 function Chip({ icon, text }) {
   return (
     <span className="rounded bg-tertiary px-2 py-1 text-xs text-muted">
@@ -17,11 +14,11 @@ function Chip({ icon, text }) {
   );
 }
 
-// All the card's data comes in through props (destructured)
-function ItemCard({ name, description, category, date, time, location, badge, actionLabel, doneLabel }) {
-  // useState: toggles the button between its two labels
-  const [done, setDone] = useState(false);
-
+// Everything comes in through props: data to show and functions to call
+function ItemCard({
+  name, description, category, icon, date, time, location, badge,
+  actionLabel, doneLabel, active, onAction, removeLabel, onRemove,
+}) {
   return (
     <div className="card flex h-full flex-col p-4">
       <span className="mb-2 self-start rounded bg-tertiary px-2 py-0.5 text-xs font-semibold">
@@ -29,7 +26,7 @@ function ItemCard({ name, description, category, date, time, location, badge, ac
       </span>
 
       <div className="mb-2 flex aspect-video items-center justify-center rounded bg-tertiary text-3xl text-muted">
-        <i className={`bi ${categoryIcons[category]}`}></i>
+        <i className={`bi ${icon || categoryIcons[category]}`}></i>
       </div>
 
       <h6 className="mb-1 font-bold">{name}</h6>
@@ -41,17 +38,27 @@ function ItemCard({ name, description, category, date, time, location, badge, ac
         <Chip icon="bi-geo-alt-fill" text={location} />
       </div>
 
-      {/* The button only shows if an actionLabel was passed in */}
+      {/* Main button (Request to Borrow / Fulfill Request). active decides which label shows */}
       {actionLabel && (
         <button
-          onClick={() => setDone(!done)}
+          onClick={onAction}
           className={`mt-auto rounded-full py-1.5 text-sm font-semibold ${
-            done
+            active
               ? "border border-mint text-mint"
               : "bg-mint text-mint-ink hover:bg-mint-hover"
           }`}
         >
-          {done ? doneLabel : actionLabel}
+          {active ? doneLabel : actionLabel}
+        </button>
+      )}
+
+      {/* Cancel button for things you posted or accepted */}
+      {onRemove && (
+        <button
+          onClick={onRemove}
+          className="mt-auto rounded-full border border-red-400 py-1.5 text-sm font-semibold text-red-400 hover:bg-red-500/10"
+        >
+          {removeLabel}
         </button>
       )}
     </div>

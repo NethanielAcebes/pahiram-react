@@ -1,4 +1,27 @@
-function MessagesPage({ onNavigate }) {
+import { useState, useRef, useEffect } from "react";
+import { peers, initials } from "../data";
+
+function MessagesPage({ onNavigate, chats, activeChat, setActiveChat, sendMessage }) {
+  const [text, setText] = useState("");
+  const listRef = useRef(null);
+
+  // Peers you already started a chat with
+  const conversations = peers.filter((p) => chats[p.id]);
+  const activePeer = peers.find((p) => p.id === activeChat);
+  const messages = activePeer ? chats[activePeer.id] : [];
+
+  // Scroll to the newest message whenever one is added
+  useEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+  }, [messages.length, activeChat]);
+
+  const handleSend = (e) => {
+    e.preventDefault();
+    if (!text.trim()) return; // basic validation: no empty messages
+    sendMessage(activePeer, text.trim());
+    setText("");
+  };
+
   return (
     <div>
       <h4 className="mb-3 text-2xl font-bold">Messages</h4>
@@ -7,20 +30,86 @@ function MessagesPage({ onNavigate }) {
         {/* Left box: list of conversations */}
         <div className="card flex h-[calc(100vh-11rem)] min-h-80 flex-col overflow-hidden lg:col-span-3">
           <div className="border-b border-cardline px-4 py-3 font-bold">Conversations</div>
-          <p className="p-4 text-center text-sm text-muted">
-            No conversations yet. Visit{" "}
-            <button onClick={() => onNavigate("Peers")} className="text-mint">Peers</button>{" "}
-            to message someone, or confirm a transaction.
-          </p>
+
+          {conversations.length === 0 ? (
+            <p className="p-4 text-center text-sm text-muted">
+              No conversations yet. Visit{" "}
+              <button onClick={() => onNavigate("Peers")} className="text-mint">Peers</button>{" "}
+              to message someone.
+            </p>
+          ) : (
+            <ul className="overflow-y-auto">
+              {conversations.map((p) => (
+                <li key={p.id}>
+                  <button
+                    onClick={() => setActiveChat(p.id)}
+                    className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-tertiary ${
+                      activeChat === p.id ? "bg-tertiary" : ""
+                    }`}
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mint text-sm font-bold text-mint-ink">
+                      {initials(p.name)}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold">{p.name}</div>
+                      <div className="truncate text-xs text-muted">
+                        {chats[p.id].length > 0 ? chats[p.id][chats[p.id].length - 1].text : "No messages yet"}
+                      </div>
+                    </div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        {/* Right box: chat area */}
-        <div className="card flex h-[calc(100vh-11rem)] min-h-80 flex-col items-center justify-center text-center lg:col-span-9">
-          <i className="bi bi-chat-dots-fill text-5xl text-muted"></i>
-          <h6 className="mb-1 mt-2 font-bold">No conversation selected</h6>
-          <p className="text-sm text-muted">
-            Pick a conversation from the list or message a peer from the Peers tab.
-          </p>
+        {/* Right box: the chat */}
+        <div className="card flex h-[calc(100vh-11rem)] min-h-80 flex-col overflow-hidden lg:col-span-9">
+          {!activePeer ? (
+            <div className="flex flex-1 flex-col items-center justify-center text-center">
+              <i className="bi bi-chat-dots-fill text-5xl text-muted"></i>
+              <h6 className="mb-1 mt-2 font-bold">No conversation selected</h6>
+              <p className="text-sm text-muted">
+                Pick a conversation from the list or message a peer from the Peers tab.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="border-b border-cardline px-4 py-3">
+                <div className="font-bold">{activePeer.name}</div>
+                <div className="text-xs text-muted">{activePeer.major}</div>
+              </div>
+
+              <div ref={listRef} className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
+                {messages.length === 0 && (
+                  <p className="m-auto text-sm text-muted">Say hi to {activePeer.name.split(" ")[0]}!</p>
+                )}
+                {messages.map((m) => (
+                  <div
+                    key={m.id}
+                    className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${
+                      m.from === "me" ? "ml-auto bg-mint text-mint-ink" : "bg-tertiary"
+                    }`}
+                  >
+                    {m.text}
+                  </div>
+                ))}
+              </div>
+
+              {/* Controlled input: the text lives in state */}
+              <form onSubmit={handleSend} className="flex gap-2 border-t border-cardline p-3">
+                <input
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  placeholder="Type a message..."
+                  className="w-full rounded-full border border-line bg-page px-4 py-1.5 text-sm outline-none focus:border-mint"
+                />
+                <button type="submit" className="rounded-full bg-mint px-4 py-1.5 text-sm font-semibold text-mint-ink hover:bg-mint-hover">
+                  Send
+                </button>
+              </form>
+            </>
+          )}
         </div>
       </div>
     </div>

@@ -4,15 +4,9 @@ const majors = ["Information Technology", "Computer Science", "Engineering", "Bu
 const inputClass = "w-full rounded-md border border-line bg-page px-3 py-1.5 text-sm outline-none focus:border-mint";
 const labelClass = "mb-1 block text-sm font-semibold";
 
-function ProfilePage() {
-  // saved = what the left card shows, form = what's typed in the inputs
-  const [saved, setSaved] = useState({
-    firstName: "Nethaniel",
-    lastName: "Acebes",
-    major: "Information Technology",
-    bio: "Hi po",
-  });
-  const [form, setForm] = useState(saved);
+// profile and setProfile come from App, so every page sees the same profile
+function ProfilePage({ profile, setProfile, notify }) {
+  const [form, setForm] = useState(profile); // what's typed in the inputs
   const [message, setMessage] = useState("");
   const trustScore = 0;
 
@@ -24,40 +18,54 @@ function ProfilePage() {
       setMessage("First name and last name are required.");
       return;
     }
-    setSaved(form);
+    setProfile({ ...form, avatar: profile.avatar }); // updates the whole site
     setMessage("Changes saved.");
+    notify("Your profile was updated.");
   };
 
   const handleCancel = () => {
-    setForm(saved);
+    setForm(profile);
     setMessage("");
+  };
+
+  // Change profile photo: makes a temporary URL for the chosen image
+  const handleAvatar = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setProfile({ ...profile, avatar: URL.createObjectURL(file) });
+    notify("Your profile photo was updated.");
   };
 
   return (
     <div className="grid gap-4 lg:grid-cols-12">
-      {/* LEFT: profile card */}
+      {/* LEFT: profile card (shows the saved profile) */}
       <div className="card p-4 text-center lg:col-span-3">
         <div className="relative mx-auto mb-2 inline-block">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-mint text-4xl text-mint-ink">
-            <i className="bi bi-person-fill"></i>
-          </div>
-          <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border border-slate-600 bg-slate-900 text-xs text-mint">
+          {profile.avatar ? (
+            <img src={profile.avatar} alt="Profile" className="h-20 w-20 rounded-full object-cover" />
+          ) : (
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-mint text-4xl text-mint-ink">
+              <i className="bi bi-person-fill"></i>
+            </div>
+          )}
+          {/* The camera badge is a label for a hidden file input */}
+          <label className="absolute bottom-0 right-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-outline bg-sidebar text-xs text-mint">
             <i className="bi bi-camera-fill"></i>
-          </span>
+            <input type="file" accept="image/*" className="hidden" onChange={handleAvatar} />
+          </label>
         </div>
 
-        <h6 className="mb-1 font-bold">{saved.firstName} {saved.lastName}</h6>
+        <h6 className="mb-1 font-bold">{profile.firstName} {profile.lastName}</h6>
         <span className="mb-2 inline-block rounded bg-[#051b11] px-2 py-0.5 text-xs text-[#75b798]">
-          {saved.major}
+          {profile.major}
         </span>
-        <p className="mb-2 text-left text-sm text-muted">{saved.bio}</p>
+        <p className="mb-2 text-left text-sm text-muted">{profile.bio}</p>
 
         <div className="mb-3 rounded-xl bg-tertiary p-2 text-left text-sm">
           <div className="flex justify-between"><span>Items Fulfilled</span><span>0</span></div>
           <div className="flex justify-between"><span>Items Borrowed</span><span>0</span></div>
         </div>
 
-        {/* Trust score with a progress bar */}
         <div className="rounded-xl border border-line p-3">
           <div className="mb-1 text-sm font-bold text-muted">TRUST SCORE</div>
           <div className="text-3xl font-bold">{trustScore}<small className="text-base text-muted">/100</small></div>
@@ -68,7 +76,7 @@ function ProfilePage() {
         </div>
       </div>
 
-      {/* RIGHT: settings form (controlled inputs) */}
+      {/* RIGHT: edit form (controlled inputs) */}
       <div className="card p-4 lg:col-span-9">
         <h6 className="font-bold">Profile Settings</h6>
         <p className="mb-3 text-sm text-muted">Update your personal information.</p>
@@ -101,7 +109,7 @@ function ProfilePage() {
         {message && <p className="mb-2 text-sm text-mint">{message}</p>}
 
         <div className="mb-6 flex justify-end gap-2">
-          <button onClick={handleCancel} className="rounded-full border border-slate-600 px-4 py-1 text-sm">Cancel</button>
+          <button onClick={handleCancel} className="rounded-full border border-outline px-4 py-1 text-sm">Cancel</button>
           <button onClick={handleSave} className="rounded-full bg-mint px-4 py-1 text-sm font-semibold text-mint-ink hover:bg-mint-hover">Save Changes</button>
         </div>
 
