@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
+import LoginPage from "./components/LoginPage";
 import DashboardPage from "./components/DashboardPage";
 import PendingPage from "./components/PendingPage";
 import LendPage from "./components/LendPage";
@@ -9,7 +10,7 @@ import PeersPage from "./components/PeersPage";
 import MessagesPage from "./components/MessagesPage";
 import ProfilePage from "./components/ProfilePage";
 import SettingsPage from "./components/SettingsPage";
-import { peers, autoReplies } from "./data";
+import { autoReplies } from "./data";
 
 const links = [
   { name: "Dashboard", icon: "bi-grid-fill" },
@@ -37,6 +38,7 @@ function App() {
   // All the shared state lives here (lifting state up) and goes down to the pages through props
   const [page, setPage] = useState("Dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(true);
   const [theme, setTheme] = useState("Dark");
   const [profile, setProfile] = useState({
     firstName: "Nethaniel",
@@ -159,6 +161,19 @@ function App() {
     );
   }
 
+  // Logged out: show the login screen instead of the app
+  if (!loggedIn) {
+    return (
+      <LoginPage
+        onLogin={() => {
+          setLoggedIn(true);
+          setPage("Dashboard");
+          notify("You logged in.");
+        }}
+      />
+    );
+  }
+
   return (
     <div className="flex min-h-screen">
       <Sidebar
@@ -167,6 +182,10 @@ function App() {
         onSelect={setPage}
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
+        onLogout={() => {
+          setLoggedIn(false);
+          setMenuOpen(false);
+        }}
       />
 
       <div className="min-w-0 flex-1">

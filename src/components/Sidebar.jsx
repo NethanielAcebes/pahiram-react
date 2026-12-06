@@ -1,5 +1,5 @@
 // Sidebar gets its data and behavior from App through props (destructured)
-function Sidebar({ links, active, onSelect, open, onClose }) {
+function Sidebar({ links, active, onSelect, open, onClose, onLogout }) {
   return (
     <>
       {/* Dark overlay behind the menu on phones. Clicking it closes the menu */}
@@ -37,7 +37,7 @@ function Sidebar({ links, active, onSelect, open, onClose }) {
                 onSelect(link.name); // change the page
                 onClose(); // close the menu on phones
               }}
-              className={`flex items-center rounded-full px-4 py-2.5 text-left text-sm ${
+              className={`flex items-center rounded-full px-4 py-2.5 text-left ${
                 active === link.name
                   ? "bg-mint font-semibold text-mint-ink"
                   : "text-soft hover:bg-card"
@@ -49,9 +49,12 @@ function Sidebar({ links, active, onSelect, open, onClose }) {
           ))}
         </nav>
 
-        {/* Logout at the bottom (mt-auto pushes it down) */}
+        {/* Logout at the bottom (mt-auto pushes it down). onLogout comes from App */}
         <div className="mt-auto border-t border-line pt-3">
-          <button className="flex items-center px-4 py-2 text-sm text-red-500">
+          <button
+            onClick={onLogout}
+            className="flex items-center px-4 py-2 text-red-500"
+          >
             <i className="bi bi-box-arrow-left mr-2"></i>Logout
           </button>
         </div>
