@@ -1,12 +1,25 @@
 @import "tailwindcss";
 
+/* Colors copied from usdesign.css */
 @theme {
-  --color-bg: #0f1412;
-  --color-card: #1a211e;
-  --color-mint: #4ade9f;
+  --color-page: #0f172a;
+  --color-body: #e2e8f0;
+  --color-muted: #94a3b8;
+  --color-tertiary: #334155;
+  --color-line: #263449;
+  --color-card: #1e293b;
+  --color-cardline: #2b3a50;
+  --color-sidebar: #0c1424;
+  --color-mint: #6ee7b7;
+  --color-mint-hover: #34d399;
+  --color-mint-ink: #064e3b;
 }
 
+/* Same as usdesign.css: makes everything smaller so it fits at 100% zoom */
+html { font-size: 80%; }
+
 body {
-  background-color: var(--color-bg);
-  color: white;
+  background-color: var(--color-page);
+  color: var(--color-body);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
