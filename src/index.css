@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0f1412;
+  --color-card: #1a211e;
+  --color-mint: #4ade9f;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: white;
+}
