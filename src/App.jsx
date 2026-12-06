@@ -1,9 +1,16 @@
 import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
+import DashboardPage from "./components/DashboardPage";
+import PendingPage from "./components/PendingPage";
+import LendPage from "./components/LendPage";
 import BorrowPage from "./components/BorrowPage";
-import EmptyState from "./components/EmptyState";
-// Menu links as an array of objects (same pages and icons as the Bootstrap version)
+import PeersPage from "./components/PeersPage";
+import MessagesPage from "./components/MessagesPage";
+import ProfilePage from "./components/ProfilePage";
+import SettingsPage from "./components/SettingsPage";
+
+// Menu links as an array of objects
 const links = [
   { name: "Dashboard", icon: "bi-grid-fill" },
   { name: "Pending", icon: "bi-clock-fill" },
@@ -15,9 +22,21 @@ const links = [
   { name: "Settings", icon: "bi-gear-fill" },
 ];
 
+// Page name -> page component
+const pages = {
+  Dashboard: DashboardPage,
+  Pending: PendingPage,
+  Lend: LendPage,
+  Borrow: BorrowPage,
+  Peers: PeersPage,
+  Messages: MessagesPage,
+  Profile: ProfilePage,
+  Settings: SettingsPage,
+};
+
 function App() {
-  // State lives here so Sidebar and TopBar can share it (lifting state up)
-  const [page, setPage] = useState("Borrow");
+  // State lives here so Sidebar, TopBar and the pages can share it (lifting state up)
+  const [page, setPage] = useState("Dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -33,16 +52,13 @@ function App() {
       <div className="min-w-0 flex-1">
         <TopBar onMenuClick={() => setMenuOpen(true)} />
         <main className="p-6">
-          {/* Only the Borrow page is rebuilt so far */}
-          {page === "Borrow" ? (
-            <BorrowPage />
-          ) : (
-            <EmptyState
-              icon="bi-tools"
-              title={`${page} page`}
-              text="This page is not rebuilt in React yet."
-            />
-          )}
+          {/* .map() renders every page, but only the current one is visible.
+              Hidden pages keep their state (like your posted requests) */}
+          {Object.entries(pages).map(([name, Page]) => (
+            <div key={name} hidden={page !== name}>
+              <Page onNavigate={setPage} />
+            </div>
+          ))}
         </main>
       </div>
     </div>

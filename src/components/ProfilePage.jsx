@@ -1,0 +1,115 @@
+import { useState } from "react";
+
+const majors = ["Information Technology", "Computer Science", "Engineering", "Business"];
+const inputClass = "w-full rounded-md border border-line bg-page px-3 py-1.5 text-sm outline-none focus:border-mint";
+const labelClass = "mb-1 block text-sm font-semibold";
+
+function ProfilePage() {
+  // saved = what the left card shows, form = what's typed in the inputs
+  const [saved, setSaved] = useState({
+    firstName: "Nethaniel",
+    lastName: "Acebes",
+    major: "Information Technology",
+    bio: "Hi po",
+  });
+  const [form, setForm] = useState(saved);
+  const [message, setMessage] = useState("");
+  const trustScore = 0;
+
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleSave = () => {
+    // Basic validation
+    if (!form.firstName.trim() || !form.lastName.trim()) {
+      setMessage("First name and last name are required.");
+      return;
+    }
+    setSaved(form);
+    setMessage("Changes saved.");
+  };
+
+  const handleCancel = () => {
+    setForm(saved);
+    setMessage("");
+  };
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-12">
+      {/* LEFT: profile card */}
+      <div className="card p-4 text-center lg:col-span-3">
+        <div className="relative mx-auto mb-2 inline-block">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-mint text-4xl text-mint-ink">
+            <i className="bi bi-person-fill"></i>
+          </div>
+          <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border border-slate-600 bg-slate-900 text-xs text-mint">
+            <i className="bi bi-camera-fill"></i>
+          </span>
+        </div>
+
+        <h6 className="mb-1 font-bold">{saved.firstName} {saved.lastName}</h6>
+        <span className="mb-2 inline-block rounded bg-[#051b11] px-2 py-0.5 text-xs text-[#75b798]">
+          {saved.major}
+        </span>
+        <p className="mb-2 text-left text-sm text-muted">{saved.bio}</p>
+
+        <div className="mb-3 rounded-xl bg-tertiary p-2 text-left text-sm">
+          <div className="flex justify-between"><span>Items Fulfilled</span><span>0</span></div>
+          <div className="flex justify-between"><span>Items Borrowed</span><span>0</span></div>
+        </div>
+
+        {/* Trust score with a progress bar */}
+        <div className="rounded-xl border border-line p-3">
+          <div className="mb-1 text-sm font-bold text-muted">TRUST SCORE</div>
+          <div className="text-3xl font-bold">{trustScore}<small className="text-base text-muted">/100</small></div>
+          <div className="my-2 h-2 overflow-hidden rounded-full bg-tertiary">
+            <div className="h-full bg-green-600" style={{ width: `${trustScore}%` }}></div>
+          </div>
+          <small className="text-muted">No ratings yet</small>
+        </div>
+      </div>
+
+      {/* RIGHT: settings form (controlled inputs) */}
+      <div className="card p-4 lg:col-span-9">
+        <h6 className="font-bold">Profile Settings</h6>
+        <p className="mb-3 text-sm text-muted">Update your personal information.</p>
+
+        <div className="mb-2 grid gap-2 md:grid-cols-2">
+          <div>
+            <label className={labelClass}>First Name</label>
+            <input name="firstName" value={form.firstName} onChange={handleChange} className={inputClass} />
+          </div>
+          <div>
+            <label className={labelClass}>Last Name</label>
+            <input name="lastName" value={form.lastName} onChange={handleChange} className={inputClass} />
+          </div>
+        </div>
+
+        <div className="mb-2">
+          <label className={labelClass}>Department / Major</label>
+          <select name="major" value={form.major} onChange={handleChange} className={inputClass}>
+            {majors.map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="mb-3">
+          <label className={labelClass}>Bio / Description</label>
+          <textarea name="bio" value={form.bio} onChange={handleChange} rows="3" className={inputClass} />
+        </div>
+
+        {message && <p className="mb-2 text-sm text-mint">{message}</p>}
+
+        <div className="mb-6 flex justify-end gap-2">
+          <button onClick={handleCancel} className="rounded-full border border-slate-600 px-4 py-1 text-sm">Cancel</button>
+          <button onClick={handleSave} className="rounded-full bg-mint px-4 py-1 text-sm font-semibold text-mint-ink hover:bg-mint-hover">Save Changes</button>
+        </div>
+
+        <h6 className="font-bold">Transaction History</h6>
+        <p className="my-4 text-center text-sm text-muted">No transaction history yet.</p>
+      </div>
+    </div>
+  );
+}
+
+export default ProfilePage;
