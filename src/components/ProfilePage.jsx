@@ -28,12 +28,20 @@ function ProfilePage({ profile, setProfile, notify }) {
     setMessage("");
   };
 
-  // Change profile photo: makes a temporary URL for the chosen image
+  // Change profile photo: FileReader turns the image into text so it can be saved
   const handleAvatar = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    setProfile({ ...profile, avatar: URL.createObjectURL(file) });
-    notify("Your profile photo was updated.");
+    if (file.size > 500000) {
+      setMessage("Please choose an image under 500 KB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setProfile({ ...profile, avatar: reader.result });
+      notify("Your profile photo was updated.");
+    };
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -56,6 +64,7 @@ function ProfilePage({ profile, setProfile, notify }) {
         </div>
 
         <h6 className="mb-1 font-bold">{profile.firstName} {profile.lastName}</h6>
+                <p className="mb-1 text-xs text-muted">{profile.email}</p>
         <span className="mb-2 inline-block rounded bg-[#051b11] px-2 py-0.5 text-xs text-[#75b798]">
           {profile.major}
         </span>

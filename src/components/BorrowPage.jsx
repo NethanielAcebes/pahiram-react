@@ -6,10 +6,10 @@ import EmptyState from "./EmptyState";
 import CardGrid from "./CardGrid";
 import ItemCard from "./ItemCard";
 import RequestModal from "./RequestModal";
-import { categories, availableItems } from "../data";
+import { categories } from "../data";
 
-// requests, borrowing and the functions come from App through props
-function BorrowPage({ requests, borrowing, addRequest, cancelRequest, toggleBorrow }) {
+// availableItems = items other members offered. requests = mine
+function BorrowPage({ availableItems, nameOf, requests, borrowing, addRequest, cancelRequest, toggleBorrow }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [showModal, setShowModal] = useState(false);
@@ -61,20 +61,30 @@ function BorrowPage({ requests, borrowing, addRequest, cancelRequest, toggleBorr
       )}
 
       <SectionTitle title="Available Items to Borrow" count={filtered.length} />
-      <CardGrid>
-        {filtered.map((item) => (
-          <ItemCard
-            key={item.id}
-            {...item}
-            badge="Offered"
-            actionLabel="Request to Borrow →"
-            doneLabel="Requested ✓ (tap to cancel)"
-            active={borrowing.some((b) => b.id === item.id)}
-            onAction={() => toggleBorrow(item)}
-          />
-        ))}
-      </CardGrid>
-      {filtered.length === 0 && <p className="text-sm text-muted">No items found.</p>}
+      {availableItems.length === 0 ? (
+        <EmptyState
+          icon="bi-inbox-fill"
+          title="No items to borrow yet"
+          text="Items offered by other members will show up here."
+        />
+      ) : (
+        <>
+          <CardGrid>
+            {filtered.map((item) => (
+              <ItemCard
+                key={item.id}
+                {...item}
+                badge={`Offered by ${nameOf(item.owner)}`}
+                actionLabel="Request to Borrow →"
+                doneLabel="Requested ✓ (tap to cancel)"
+                active={borrowing.some((b) => b.id === item.id)}
+                onAction={() => toggleBorrow(item)}
+              />
+            ))}
+          </CardGrid>
+          {filtered.length === 0 && <p className="text-sm text-muted">No items found.</p>}
+        </>
+      )}
 
       <RequestModal
         open={showModal}

@@ -1,14 +1,16 @@
 import { useState, useRef, useEffect } from "react";
-import { peers, initials } from "../data";
+import { fullName, initials, chatKey } from "../data";
 
-function MessagesPage({ onNavigate, chats, activeChat, setActiveChat, sendMessage }) {
+function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveChat, sendMessage }) {
   const [text, setText] = useState("");
   const listRef = useRef(null);
 
-  // Peers you already started a chat with
-  const conversations = peers.filter((p) => chats[p.id]);
-  const activePeer = peers.find((p) => p.id === activeChat);
-  const messages = activePeer ? chats[activePeer.id] : [];
+  const keyFor = (peer) => chatKey(email, peer.email);
+
+  // Peers you already have a chat with (including ones who messaged you first)
+  const conversations = peers.filter((p) => chats[keyFor(p)]);
+  const activePeer = peers.find((p) => p.email === activeChat);
+  const messages = activePeer ? chats[keyFor(activePeer)] || [] : [];
 
   // Scroll to the newest message whenever one is added
   useEffect(() => {
@@ -39,26 +41,29 @@ function MessagesPage({ onNavigate, chats, activeChat, setActiveChat, sendMessag
             </p>
           ) : (
             <ul className="overflow-y-auto">
-              {conversations.map((p) => (
-                <li key={p.id}>
-                  <button
-                    onClick={() => setActiveChat(p.id)}
-                    className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-tertiary ${
-                      activeChat === p.id ? "bg-tertiary" : ""
-                    }`}
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mint text-sm font-bold text-mint-ink">
-                      {initials(p.name)}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold">{p.name}</div>
-                      <div className="truncate text-xs text-muted">
-                        {chats[p.id].length > 0 ? chats[p.id][chats[p.id].length - 1].text : "No messages yet"}
+              {conversations.map((p) => {
+                const list = chats[keyFor(p)];
+                return (
+                  <li key={p.email}>
+                    <button
+                      onClick={() => setActiveChat(p.email)}
+                      className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-tertiary ${
+                        activeChat === p.email ? "bg-tertiary" : ""
+                      }`}
+                    >
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mint text-sm font-bold text-mint-ink">
+                        {initials(fullName(p))}
                       </div>
-                    </div>
-                  </button>
-                </li>
-              ))}
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-semibold">{fullName(p)}</div>
+                        <div className="truncate text-xs text-muted">
+                          {list.length > 0 ? list[list.length - 1].text : "No messages yet"}
+                        </div>
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
@@ -76,19 +81,19 @@ function MessagesPage({ onNavigate, chats, activeChat, setActiveChat, sendMessag
           ) : (
             <>
               <div className="border-b border-cardline px-4 py-3">
-                <div className="font-bold">{activePeer.name}</div>
+                <div className="font-bold">{fullName(activePeer)}</div>
                 <div className="text-xs text-muted">{activePeer.major}</div>
               </div>
 
               <div ref={listRef} className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
                 {messages.length === 0 && (
-                  <p className="m-auto text-sm text-muted">Say hi to {activePeer.name.split(" ")[0]}!</p>
+                  <p className="m-auto text-sm text-muted">Say hi to {activePeer.firstName}!</p>
                 )}
                 {messages.map((m) => (
                   <div
                     key={m.id}
                     className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${
-                      m.from === "me" ? "ml-auto bg-mint text-mint-ink" : "bg-tertiary"
+                      m.from === email ? "ml-auto bg-mint text-mint-ink" : "bg-tertiary"
                     }`}
                   >
                     {m.text}

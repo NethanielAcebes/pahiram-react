@@ -20,11 +20,11 @@ function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
   };
 
   // Account info comes from the profile, so it updates when the profile changes
-  const account = [
-    { label: "Email", value: "hello@gmail.com" },
+   const account = [
+    { label: "Email", value: profile.email },
     { label: "Full Name", value: `${profile.firstName} ${profile.lastName}` },
     { label: "Major", value: profile.major },
-    { label: "Member Since", value: "30 Sept 2026" },
+    { label: "Member Since", value: profile.joined },
   ];
 
   return (

@@ -6,9 +6,10 @@ import EmptyState from "./EmptyState";
 import CardGrid from "./CardGrid";
 import ItemCard from "./ItemCard";
 import RequestModal from "./RequestModal";
-import { categories, communityRequests } from "../data";
+import { categories } from "../data";
 
-function LendPage({ offers, fulfilling, addOffer, cancelOffer, toggleFulfill }) {
+// communityRequests = requests other members posted. offers = mine
+function LendPage({ offers, communityRequests, nameOf, fulfilling, addOffer, cancelOffer, toggleFulfill }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [showModal, setShowModal] = useState(false);
@@ -60,20 +61,30 @@ function LendPage({ offers, fulfilling, addOffer, cancelOffer, toggleFulfill }) 
       )}
 
       <SectionTitle title="Community Requests to Fulfill" count={filtered.length} />
-      <CardGrid>
-        {filtered.map((req) => (
-          <ItemCard
-            key={req.id}
-            {...req}
-            badge="Requested"
-            actionLabel="Fulfill Request →"
-            doneLabel="Fulfilling ✓ (tap to cancel)"
-            active={fulfilling.some((f) => f.id === req.id)}
-            onAction={() => toggleFulfill(req)}
-          />
-        ))}
-      </CardGrid>
-      {filtered.length === 0 && <p className="text-sm text-muted">No requests found.</p>}
+      {communityRequests.length === 0 ? (
+        <EmptyState
+          icon="bi-inbox-fill"
+          title="No requests yet"
+          text="Requests posted by other members will show up here."
+        />
+      ) : (
+        <>
+          <CardGrid>
+            {filtered.map((req) => (
+              <ItemCard
+                key={req.id}
+                {...req}
+                badge={`Requested by ${nameOf(req.owner)}`}
+                actionLabel="Fulfill Request →"
+                doneLabel="Fulfilling ✓ (tap to cancel)"
+                active={fulfilling.some((f) => f.id === req.id)}
+                onAction={() => toggleFulfill(req)}
+              />
+            ))}
+          </CardGrid>
+          {filtered.length === 0 && <p className="text-sm text-muted">No requests found.</p>}
+        </>
+      )}
 
       <RequestModal
         open={showModal}

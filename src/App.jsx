@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLocalStorage } from "./useLocalStorage";
 import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
 import LoginPage from "./components/LoginPage";
@@ -10,7 +11,7 @@ import PeersPage from "./components/PeersPage";
 import MessagesPage from "./components/MessagesPage";
 import ProfilePage from "./components/ProfilePage";
 import SettingsPage from "./components/SettingsPage";
-import { autoReplies } from "./data";
+import { fullName, chatKey } from "./data";
 
 const links = [
   { name: "Dashboard", icon: "bi-grid-fill" },
@@ -35,25 +36,20 @@ const pages = {
 };
 
 function App() {
-  // All the shared state lives here (lifting state up) and goes down to the pages through props
+  // SAVED in the browser: still here after a refresh
+  const [users, setUsers] = useLocalStorage("pahiram-users", []);
+  const [currentEmail, setCurrentEmail] = useLocalStorage("pahiram-current", null);
+  const [allOffers, setAllOffers] = useLocalStorage("pahiram-offers", []);
+  const [allRequests, setAllRequests] = useLocalStorage("pahiram-requests", []);
+  const [deals, setDeals] = useLocalStorage("pahiram-deals", []);
+  const [allNotifications, setAllNotifications] = useLocalStorage("pahiram-notifications", []);
+  const [chats, setChats] = useLocalStorage("pahiram-chats", {});
+  const [theme, setTheme] = useLocalStorage("pahiram-theme", "Dark");
+
+  // NOT saved: only matters while the page is open
   const [page, setPage] = useState("Dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [loggedIn, setLoggedIn] = useState(true);
-  const [theme, setTheme] = useState("Dark");
-  const [profile, setProfile] = useState({
-    firstName: "Nethaniel",
-    lastName: "Acebes",
-    major: "Information Technology",
-    bio: "Hi po",
-    avatar: null,
-  });
-  const [notifications, setNotifications] = useState([]);
   const [toast, setToast] = useState(null);
-  const [requests, setRequests] = useState([]); // requests I posted
-  const [offers, setOffers] = useState([]); // items I offered
-  const [borrowing, setBorrowing] = useState([]); // items I asked to borrow
-  const [fulfilling, setFulfilling] = useState([]); // community requests I'm fulfilling
-  const [chats, setChats] = useState({}); // { peerId: [messages] }
   const [activeChat, setActiveChat] = useState(null);
   const [deleted, setDeleted] = useState(false);
 
@@ -62,85 +58,169 @@ function App() {
     document.documentElement.dataset.theme = theme.toLowerCase();
   }, [theme]);
 
-  // Adds a notification (bell + dashboard) and shows a toast for 3 seconds
-  const notify = (text) => {
+  // Who is logged in, and the lists filtered for them
+  const profile = users.find((u) => u.email === currentEmail);
+  const email = profile ? profile.email : null;
+
+  const offers = allOffers.filter((o) => o.owner === email); // my offers
+  const requests = allRequests.filter((r) => r.owner === email); // my requests
+  const availableItems = allOffers.filter((o) => o.owner !== email); // offered by others
+  const communityRequests = allRequests.filter((r) => r.owner !== email); // requested by others
+  const borrowing = deals.filter((d) => d.user === email && d.type === "borrow").map((d) => d.item);
+  const fulfilling = deals.filter((d) => d.user === email && d.type === "fulfill").map((d) => d.item);
+  const notifications = allNotifications.filter((n) => n.user === email);
+  const peers = users.filter((u) => u.email !== email); // everyone else is a peer
+
+  // Name of the owner of an item (looked up, so it updates if they change their profile)
+  const nameOf = (ownerEmail) => {
+    const user = users.find((u) => u.email === ownerEmail);
+    return user ? fullName(user) : "Unknown member";
+  };
+
+  // Adds a notification for someone (default: me). A toast pops up if it's for me
+  const notify = (text, to = email) => {
     const id = Date.now() + Math.random();
-    setNotifications((prev) => [{ id, text }, ...prev]);
-    setToast({ id, text });
-    setTimeout(() => setToast((cur) => (cur && cur.id === id ? null : cur)), 3000);
+    setAllNotifications((prev) => [{ id, user: to, text }, ...prev]);
+    if (to === email) {
+      setToast({ id, text });
+      setTimeout(() => setToast((cur) => (cur && cur.id === id ? null : cur)), 3000);
+    }
+  };
+
+  const clearNotifications = () =>
+    setAllNotifications(allNotifications.filter((n) => n.user !== email));
+
+  // Update my profile (everything that shows my name reads it from users)
+  const setProfile = (updated) =>
+    setUsers(users.map((u) => (u.email === email ? { ...u, ...updated } : u)));
+
+  // Login: returns "" if it worked, or an error message
+  const login = (name, loginEmail) => {
+    const clean = loginEmail.trim().toLowerCase();
+
+    // Existing account: just log in
+    if (users.some((u) => u.email === clean)) {
+      setCurrentEmail(clean);
+      setPage("Dashboard");
+      return "";
+    }
+
+    // New email: create the account (this is how people get added to Peers)
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length < 2) {
+      return "New email: enter your first and last name to create your account.";
+    }
+    const newUser = {
+      email: clean,
+      firstName: parts[0],
+      lastName: parts.slice(1).join(" "),
+      major: "Information Technology",
+      bio: "",
+      avatar: null,
+      joined: new Date().toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }),
+    };
+    setUsers([...users, newUser]);
+    setCurrentEmail(clean);
+    setPage("Dashboard");
+    notify(`Welcome to Pahiram, ${newUser.firstName}!`, clean);
+    return "";
+  };
+
+  const logout = () => {
+    setCurrentEmail(null);
+    setMenuOpen(false);
+    setActiveChat(null);
+  };
+
+  // Removes the account and everything that belongs to it
+  const deleteAccount = () => {
+    setAllOffers(allOffers.filter((o) => o.owner !== email));
+    setAllRequests(allRequests.filter((r) => r.owner !== email));
+    setDeals(deals.filter((d) => d.user !== email));
+    setAllNotifications(allNotifications.filter((n) => n.user !== email));
+    setChats(
+      Object.fromEntries(Object.entries(chats).filter(([key]) => !key.split("|").includes(email)))
+    );
+    setUsers(users.filter((u) => u.email !== email));
+    setCurrentEmail(null);
+    setActiveChat(null);
+    setDeleted(true);
   };
 
   const addRequest = (data) => {
-    setRequests([...requests, { id: Date.now(), ...data }]);
+    setAllRequests([...allRequests, { id: Date.now(), owner: email, ...data }]);
     notify(`You posted a request for “${data.name}”.`);
   };
   const cancelRequest = (item) => {
-    setRequests(requests.filter((r) => r.id !== item.id));
+    setAllRequests(allRequests.filter((r) => r.id !== item.id));
     notify(`You cancelled your request for “${item.name}”.`);
   };
 
   const addOffer = (data) => {
-    setOffers([...offers, { id: Date.now(), ...data }]);
+    setAllOffers([...allOffers, { id: Date.now(), owner: email, ...data }]);
     notify(`You offered “${data.name}”.`);
   };
   const cancelOffer = (item) => {
-    setOffers(offers.filter((o) => o.id !== item.id));
+    setAllOffers(allOffers.filter((o) => o.id !== item.id));
     notify(`You cancelled your offer for “${item.name}”.`);
   };
 
+  // Borrow an item someone offered (the owner gets a notification too)
   const toggleBorrow = (item) => {
-    if (borrowing.some((b) => b.id === item.id)) {
-      setBorrowing(borrowing.filter((b) => b.id !== item.id));
+    const id = `borrow-${item.id}-${email}`;
+    if (deals.some((d) => d.id === id)) {
+      setDeals(deals.filter((d) => d.id !== id));
       notify(`You cancelled your request to borrow “${item.name}”.`);
+      notify(`${profile.firstName} cancelled borrowing your “${item.name}”.`, item.owner);
     } else {
-      setBorrowing([...borrowing, item]);
+      setDeals([...deals, { id, type: "borrow", user: email, item }]);
       notify(`You requested to borrow “${item.name}”.`);
+      notify(`${profile.firstName} wants to borrow your “${item.name}”.`, item.owner);
     }
   };
 
+  // Fulfill a request someone posted (the requester gets a notification too)
   const toggleFulfill = (item) => {
-    if (fulfilling.some((f) => f.id === item.id)) {
-      setFulfilling(fulfilling.filter((f) => f.id !== item.id));
+    const id = `fulfill-${item.id}-${email}`;
+    if (deals.some((d) => d.id === id)) {
+      setDeals(deals.filter((d) => d.id !== id));
       notify(`You cancelled fulfilling “${item.name}”.`);
+      notify(`${profile.firstName} cancelled fulfilling your request for “${item.name}”.`, item.owner);
     } else {
-      setFulfilling([...fulfilling, item]);
+      setDeals([...deals, { id, type: "fulfill", user: email, item }]);
       notify(`You are now fulfilling “${item.name}”.`);
+      notify(`${profile.firstName} is fulfilling your request for “${item.name}”.`, item.owner);
     }
   };
 
-  // Messages: start a chat from Peers, send a message, get an automatic reply
+  // Messages between two real accounts
   const startChat = (peer) => {
-    setChats((prev) => (prev[peer.id] ? prev : { ...prev, [peer.id]: [] }));
-    setActiveChat(peer.id);
+    const key = chatKey(email, peer.email);
+    setChats((prev) => (prev[key] ? prev : { ...prev, [key]: [] }));
+    setActiveChat(peer.email);
     setPage("Messages");
   };
 
   const sendMessage = (peer, text) => {
-    const addMessage = (from, body) =>
-      setChats((prev) => ({
-        ...prev,
-        [peer.id]: [...(prev[peer.id] || []), { id: Date.now() + Math.random(), from, text: body }],
-      }));
-
-    addMessage("me", text);
-    setTimeout(() => {
-      addMessage("them", autoReplies[Math.floor(Math.random() * autoReplies.length)]);
-      notify(`${peer.name} replied to your message.`);
-    }, 1200);
+    const key = chatKey(email, peer.email);
+    setChats((prev) => ({
+      ...prev,
+      [key]: [...(prev[key] || []), { id: Date.now() + Math.random(), from: email, text }],
+    }));
+    notify(`${profile.firstName} sent you a message.`, peer.email);
   };
 
   // Everything the pages might need
   const shared = {
     onNavigate: setPage,
-    theme, setTheme, profile, setProfile, notify,
-    requests, offers, borrowing, fulfilling,
+    theme, setTheme, profile, setProfile, notify, nameOf, email, peers,
+    offers, requests, availableItems, communityRequests, borrowing, fulfilling, notifications,
     addRequest, cancelRequest, addOffer, cancelOffer, toggleBorrow, toggleFulfill,
     chats, activeChat, setActiveChat, startChat, sendMessage,
-    notifications,
-    onDeleteAccount: () => setDeleted(true),
+    onDeleteAccount: deleteAccount,
   };
 
-  // After "Yes, delete my account" the whole app is replaced by this message
+  // After deleting an account
   if (deleted) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
@@ -151,27 +231,19 @@ function App() {
             Your account, listings and chats have been removed.
           </p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={() => setDeleted(false)}
             className="rounded-full bg-mint px-4 py-1.5 text-sm font-semibold text-mint-ink hover:bg-mint-hover"
           >
-            Start over
+            Back to login
           </button>
         </div>
       </div>
     );
   }
 
-  // Logged out: show the login screen instead of the app
-  if (!loggedIn) {
-    return (
-      <LoginPage
-        onLogin={() => {
-          setLoggedIn(true);
-          setPage("Dashboard");
-          notify("You logged in.");
-        }}
-      />
-    );
+  // Nobody logged in: show the login screen instead of the app
+  if (!profile) {
+    return <LoginPage onLogin={login} />;
   }
 
   return (
@@ -182,17 +254,14 @@ function App() {
         onSelect={setPage}
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
-        onLogout={() => {
-          setLoggedIn(false);
-          setMenuOpen(false);
-        }}
+        onLogout={logout}
       />
 
       <div className="min-w-0 flex-1">
         <TopBar
           onMenuClick={() => setMenuOpen(true)}
           notifications={notifications}
-          onClear={() => setNotifications([])}
+          onClear={clearNotifications}
         />
         <main className="p-6">
           {/* .map() renders every page, but only the current one is visible.

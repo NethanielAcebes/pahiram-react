@@ -3,10 +3,9 @@ import SectionTitle from "./SectionTitle";
 import EmptyState from "./EmptyState";
 import CardGrid from "./CardGrid";
 import ItemCard from "./ItemCard";
-import { communityRequests } from "../data";
 
 function PendingPage({
-  onNavigate, offers, requests, borrowing, fulfilling,
+  onNavigate, nameOf, offers, requests, borrowing, fulfilling, communityRequests,
   cancelOffer, cancelRequest, toggleBorrow, toggleFulfill,
 }) {
   return (
@@ -53,19 +52,23 @@ function PendingPage({
       )}
 
       <SectionTitle title="Community Requests to Fulfill" count={communityRequests.length} />
-      <CardGrid>
-        {communityRequests.map((req) => (
-          <ItemCard
-            key={req.id}
-            {...req}
-            badge="Requested"
-            actionLabel="Fulfill Request →"
-            doneLabel="Fulfilling ✓ (tap to cancel)"
-            active={fulfilling.some((f) => f.id === req.id)}
-            onAction={() => toggleFulfill(req)}
-          />
-        ))}
-      </CardGrid>
+      {communityRequests.length === 0 ? (
+        <EmptyState icon="bi-inbox-fill" title="No requests yet" text="Requests posted by other members will show up here." />
+      ) : (
+        <CardGrid>
+          {communityRequests.map((req) => (
+            <ItemCard
+              key={req.id}
+              {...req}
+              badge={`Requested by ${nameOf(req.owner)}`}
+              actionLabel="Fulfill Request →"
+              doneLabel="Fulfilling ✓ (tap to cancel)"
+              active={fulfilling.some((f) => f.id === req.id)}
+              onAction={() => toggleFulfill(req)}
+            />
+          ))}
+        </CardGrid>
+      )}
     </div>
   );
 }
