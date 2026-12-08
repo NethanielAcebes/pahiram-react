@@ -3,8 +3,8 @@ import { useState } from "react";
 const inputClass = "w-full rounded-md border border-line bg-page px-3 py-1.5 text-sm outline-none focus:border-mint";
 
 function LoginPage({ onLogin }) {
-  // Controlled form: the typed values live in state
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  // Controlled form: first and last name are separate fields
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "" });
   const [error, setError] = useState("");
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -18,8 +18,8 @@ function LoginPage({ onLogin }) {
       return;
     }
 
-    // App checks the email. It sends back an error message, or "" if it worked
-    const result = onLogin(form.name, form.email);
+    // App checks the email. It returns an error message, or "" if it worked
+    const result = onLogin(form.firstName, form.lastName, form.email);
     if (result) setError(result);
   };
 
@@ -31,10 +31,17 @@ function LoginPage({ onLogin }) {
           Log in, or use a new email to create an account.
         </p>
 
-        <div className="mb-3">
-          <label className="mb-1 block text-sm font-semibold">Full name (new accounts only)</label>
-          <input name="name" value={form.name} onChange={handleChange} placeholder="e.g. Maria Santos" className={inputClass} />
+        <div className="mb-3 grid grid-cols-2 gap-2">
+          <div>
+            <label className="mb-1 block text-sm font-semibold">First name</label>
+            <input name="firstName" value={form.firstName} onChange={handleChange} placeholder="Maria" className={inputClass} />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-semibold">Last name</label>
+            <input name="lastName" value={form.lastName} onChange={handleChange} placeholder="Santos" className={inputClass} />
+          </div>
         </div>
+        <p className="mb-3 -mt-2 text-xs text-muted">Names are only needed for new accounts.</p>
 
         <div className="mb-3">
           <label className="mb-1 block text-sm font-semibold">Email</label>
@@ -46,7 +53,6 @@ function LoginPage({ onLogin }) {
           <input name="password" type="password" value={form.password} onChange={handleChange} placeholder="At least 6 characters" className={inputClass} />
         </div>
 
-        {/* Only shows when there's an error */}
         {error && <p className="mb-3 text-sm text-red-400">{error}</p>}
 
         <button type="submit" className="w-full rounded-full bg-mint py-1.5 text-sm font-semibold text-mint-ink hover:bg-mint-hover">

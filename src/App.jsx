@@ -11,7 +11,7 @@ import PeersPage from "./components/PeersPage";
 import MessagesPage from "./components/MessagesPage";
 import ProfilePage from "./components/ProfilePage";
 import SettingsPage from "./components/SettingsPage";
-import { fullName, chatKey } from "./data";
+import { fullName, chatKey, samplePeers, sampleOffers, sampleRequests, autoReplies } from "./data";
 
 const links = [
   { name: "Dashboard", icon: "bi-grid-fill" },
@@ -37,10 +37,10 @@ const pages = {
 
 function App() {
   // SAVED in the browser: still here after a refresh
-  const [users, setUsers] = useLocalStorage("pahiram-users", []);
+  const [users, setUsers] = useLocalStorage("pahiram-users", samplePeers);
   const [currentEmail, setCurrentEmail] = useLocalStorage("pahiram-current", null);
-  const [allOffers, setAllOffers] = useLocalStorage("pahiram-offers", []);
-  const [allRequests, setAllRequests] = useLocalStorage("pahiram-requests", []);
+  const [allOffers, setAllOffers] = useLocalStorage("pahiram-offers", sampleOffers);
+  const [allRequests, setAllRequests] = useLocalStorage("pahiram-requests", sampleRequests);
   const [deals, setDeals] = useLocalStorage("pahiram-deals", []);
   const [allNotifications, setAllNotifications] = useLocalStorage("pahiram-notifications", []);
   const [chats, setChats] = useLocalStorage("pahiram-chats", {});
@@ -95,8 +95,35 @@ function App() {
     setUsers(users.map((u) => (u.email === email ? { ...u, ...updated } : u)));
 
   // Login: returns "" if it worked, or an error message
-  const login = (name, loginEmail) => {
+  const login = (firstName, lastName, loginEmail) => {
     const clean = loginEmail.trim().toLowerCase();
+
+    // Existing account: just log in
+    if (users.some((u) => u.email === clean)) {
+      setCurrentEmail(clean);
+      setPage("Dashboard");
+      return "";
+    }
+
+    // New email: both names are required
+    if (!firstName.trim() || !lastName.trim()) {
+      return "New email: enter your first and last name to create your account.";
+    }
+    const newUser = {
+      email: clean,
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      major: "Information Technology",
+      bio: "",
+      avatar: null,
+      joined: new Date().toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }),
+    };
+    setUsers([...users, newUser]);
+    setCurrentEmail(clean);
+    setPage("Dashboard");
+    notify(`Welcome to Pahiram, ${newUser.firstName}!`, clean);
+    return "";
+  };
 
     // Existing account: just log in
     if (users.some((u) => u.email === clean)) {
@@ -203,11 +230,23 @@ function App() {
 
   const sendMessage = (peer, text) => {
     const key = chatKey(email, peer.email);
-    setChats((prev) => ({
-      ...prev,
-      [key]: [...(prev[key] || []), { id: Date.now() + Math.random(), from: email, text }],
-    }));
-    notify(`${profile.firstName} sent you a message.`, peer.email);
+    const add = (from, body) =>
+      setChats((prev) => ({
+        ...prev,
+        [key]: [...(prev[key] || []), { id: Date.now() + Math.random(), from, text: body }],
+      }));
+
+    add(email, text);
+
+    // Sample peers reply by themselves after a short pause
+    if (peer.sample) {
+      setTimeout(() => {
+        add(peer.email, autoReplies[Math.floor(Math.random() * autoReplies.length)]);
+        notify(`${peer.firstName} replied to your message.`);
+      }, 1200);
+    } else {
+      notify(`${profile.firstName} sent you a message.`, peer.email);
+    }
   };
 
   // Everything the pages might need
@@ -283,6 +322,5 @@ function App() {
       )}
     </div>
   );
-}
 
 export default App;
