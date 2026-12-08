@@ -1,5 +1,7 @@
 import { useState } from "react";
+import ConfirmModal from "./ConfirmModal.jsx";
 
+// the 6 themes. The gradient is just the little preview swatch
 const themes = [
   { name: "Light", gradient: "linear-gradient(115deg, #f8fafc 50%, #6ee7b7 50%)" },
   { name: "Dark", gradient: "linear-gradient(115deg, #0f172a 50%, #6ee7b7 50%)" },
@@ -10,15 +12,16 @@ const themes = [
 ];
 
 function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState(false); // is the delete "Are you sure?" open?
 
   const handleTheme = (name) => {
     if (name === theme) return;
-    setTheme(name);
+    setTheme(name); // App applies it to the whole site
     notify(`Theme changed to ${name}.`);
   };
 
-   const account = [
+  // account info comes from the profile, so it updates when I edit my profile
+  const account = [
     { label: "Email", value: profile.email },
     { label: "Full Name", value: `${profile.firstName} ${profile.lastName}` },
     { label: "Major", value: profile.major },
@@ -39,9 +42,7 @@ function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
               <button
                 key={t.name}
                 onClick={() => handleTheme(t.name)}
-                className={`rounded-xl border p-2 ${
-                  theme === t.name ? "border-mint bg-tertiary/60" : "border-transparent"
-                }`}
+                className={`rounded-xl border p-2 ${theme === t.name ? "border-mint bg-tertiary/60" : "border-transparent"}`}
               >
                 <div className="mb-1 h-12 rounded-[0.6rem]" style={{ background: t.gradient }}></div>
                 {t.name}
@@ -54,10 +55,7 @@ function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
           <h6 className="font-bold"><i className="bi bi-person-fill mr-2 text-mint"></i>Account Information</h6>
           <p className="mb-3 text-sm text-muted">Your current account details on this device.</p>
           {account.map((row, i) => (
-            <div
-              key={row.label}
-              className={`flex justify-between py-2 text-sm ${i < account.length - 1 ? "border-b border-line" : ""}`}
-            >
+            <div key={row.label} className={`flex justify-between py-2 text-sm ${i < account.length - 1 ? "border-b border-line" : ""}`}>
               <span className="text-muted">{row.label}</span>
               <strong>{row.value}</strong>
             </div>
@@ -65,7 +63,7 @@ function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
         </div>
       </div>
 
-      {/* Danger zone */}
+      {/* danger zone */}
       <div className="mt-4 rounded-xl border border-[#842029] bg-[#2c0b0e] p-4 text-[#ea868f]">
         <h6 className="mb-1 font-bold"><i className="bi bi-exclamation-triangle-fill mr-2"></i>Danger Zone</h6>
         <p className="mb-2 text-sm">
@@ -76,26 +74,15 @@ function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
         </button>
       </div>
 
-      {}
-      {confirming && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="card w-full max-w-sm p-5 text-center">
-            <i className="bi bi-exclamation-triangle-fill text-4xl text-red-400"></i>
-            <h6 className="mb-1 mt-2 font-bold">Delete your account?</h6>
-            <p className="mb-4 text-sm text-muted">
-              This will remove your listings, cancel active transactions, and clear your chats. This cannot be undone.
-            </p>
-            <div className="flex justify-center gap-2">
-              <button onClick={() => setConfirming(false)} className="rounded-full border border-outline px-4 py-1.5 text-sm">
-                Cancel
-              </button>
-              <button onClick={onDeleteAccount} className="rounded-full bg-red-500 px-4 py-1.5 text-sm font-semibold text-white">
-                Yes, delete my account
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        open={confirming}
+        title="Delete your account?"
+        text="This will remove your listings, cancel active transactions, and clear your chats. This cannot be undone."
+        confirmLabel="Yes, delete my account"
+        cancelLabel="Cancel"
+        onConfirm={onDeleteAccount}
+        onCancel={() => setConfirming(false)}
+      />
     </div>
   );
 }

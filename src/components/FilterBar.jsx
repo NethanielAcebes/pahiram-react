@@ -1,7 +1,8 @@
+// Search bar + category tabs. The tabs only show if a categories array is passed in
 function FilterBar({ search, setSearch, placeholder = "Search items...", category, setCategory, categories }) {
   return (
     <div className="mb-6 flex flex-wrap items-center gap-2">
-      {}
+      {/* controlled input: the value comes from state, onChange updates it */}
       <div className="flex min-w-48 flex-1 items-center rounded-full border border-cardline bg-card px-3 py-1.5">
         <i className="bi bi-search mr-2 text-muted"></i>
         <input
@@ -13,7 +14,6 @@ function FilterBar({ search, setSearch, placeholder = "Search items...", categor
         />
       </div>
 
-      {}
       {categories && (
         <div className="flex gap-1">
           {categories.map((cat) => (
@@ -21,9 +21,7 @@ function FilterBar({ search, setSearch, placeholder = "Search items...", categor
               key={cat}
               onClick={() => setCategory(cat)}
               className={`rounded-full px-3 py-1 text-xs ${
-                category === cat
-                  ? "bg-mint font-semibold text-mint-ink"
-                  : "border border-outline text-soft hover:bg-card"
+                category === cat ? "bg-mint font-semibold text-mint-ink" : "border border-outline text-soft hover:bg-card"
               }`}
             >
               {cat}

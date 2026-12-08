@@ -4,16 +4,17 @@ import EmptyState from "./EmptyState";
 import CardGrid from "./CardGrid";
 import ItemCard from "./ItemCard";
 
+// Everything I have going on, in one place
 function PendingPage({
-  onNavigate, nameOf, offers, requests, borrowing, fulfilling, communityRequests,
+  onNavigate, nameOf, messageOwner,
+  offers, requests, borrowing, fulfilling, communityRequests,
   cancelOffer, cancelRequest, toggleBorrow, toggleFulfill,
 }) {
+  const activeCount = borrowing.length + fulfilling.length;
+
   return (
     <div>
-      <PageHeader
-        title="Pending Items"
-        subtitle="All your active lends, borrows, and community requests in one place."
-      />
+      <PageHeader title="Pending Items" subtitle="All your active lends, borrows, and community requests in one place." />
 
       <SectionTitle title="My Offered Items" count={offers.length} />
       {offers.length === 0 ? (
@@ -37,16 +38,25 @@ function PendingPage({
         </CardGrid>
       )}
 
-      <SectionTitle title="Active Transactions" count={borrowing.length + fulfilling.length} />
-      {borrowing.length + fulfilling.length === 0 ? (
+      {/* things I'm borrowing or lending right now (with a Message button) */}
+      <SectionTitle title="Active Transactions" count={activeCount} />
+      {activeCount === 0 ? (
         <EmptyState icon="bi-inbox-fill" title="No active transactions" text="Borrow an item or fulfill a request to see it here." />
       ) : (
         <CardGrid>
           {borrowing.map((b) => (
-            <ItemCard key={`b-${b.id}`} {...b} badge="Borrowing" removeLabel="Cancel" onRemove={() => toggleBorrow(b)} />
+            <ItemCard
+              key={`b-${b.id}`} {...b} badge="Borrowing"
+              removeLabel="Cancel" onRemove={() => toggleBorrow(b)}
+              ownerName={nameOf(b.owner)} onMessage={() => messageOwner(b.owner)}
+            />
           ))}
           {fulfilling.map((f) => (
-            <ItemCard key={`f-${f.id}`} {...f} badge="Lending" removeLabel="Cancel" onRemove={() => toggleFulfill(f)} />
+            <ItemCard
+              key={`f-${f.id}`} {...f} badge="Lending"
+              removeLabel="Cancel" onRemove={() => toggleFulfill(f)}
+              ownerName={nameOf(f.owner)} onMessage={() => messageOwner(f.owner)}
+            />
           ))}
         </CardGrid>
       )}
@@ -58,13 +68,12 @@ function PendingPage({
         <CardGrid>
           {communityRequests.map((req) => (
             <ItemCard
-              key={req.id}
-              {...req}
+              key={req.id} {...req}
               badge={`Requested by ${nameOf(req.owner)}`}
-              actionLabel="Fulfill Request →"
-              doneLabel="Fulfilling ✓ (tap to cancel)"
+              actionLabel="Fulfill Request →" cancelLabel="Cancel Fulfilling"
               active={fulfilling.some((f) => f.id === req.id)}
               onAction={() => toggleFulfill(req)}
+              ownerName={nameOf(req.owner)} onMessage={() => messageOwner(req.owner)}
             />
           ))}
         </CardGrid>

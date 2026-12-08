@@ -1,6 +1,8 @@
+// The home page. The numbers, the name and the activity all come from App's state (props)
 function DashboardPage({ onNavigate, profile, notifications, offers, requests, borrowing, fulfilling }) {
-  const schedule = [...borrowing, ...fulfilling];
+  const schedule = [...borrowing, ...fulfilling]; // pickups I have coming up
 
+  // the three number boxes (array of objects, drawn with .map())
   const stats = [
     { icon: "bi-box2-heart-fill", label: "Active Lends", count: fulfilling.length, page: "Lend" },
     { icon: "bi-hand-index-thumb-fill", label: "Active Borrows", count: borrowing.length, page: "Borrow" },
@@ -9,7 +11,7 @@ function DashboardPage({ onNavigate, profile, notifications, offers, requests, b
 
   return (
     <div>
-      {}
+      {/* banner: the name comes from the profile, so it changes when I edit it */}
       <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[1.25rem] bg-linear-to-br from-mint to-mint-end p-6 text-mint-ink">
         <div>
           <h4 className="mb-1 text-2xl font-bold">Hey there, {profile.firstName}!</h4>
@@ -26,7 +28,7 @@ function DashboardPage({ onNavigate, profile, notifications, offers, requests, b
       </section>
 
       <div className="mb-4 grid gap-4 md:grid-cols-2">
-        {}
+        {/* the latest notifications */}
         <div className="card p-4">
           <div className="mb-4 flex items-center justify-between">
             <h6 className="font-bold"><i className="bi bi-bell-fill mr-2"></i>Recent Activity</h6>
@@ -43,7 +45,7 @@ function DashboardPage({ onNavigate, profile, notifications, offers, requests, b
           )}
         </div>
 
-        {}
+        {/* pickups from my active borrows and lends */}
         <div className="card p-4">
           <div className="mb-4 flex items-center justify-between">
             <h6 className="font-bold"><i className="bi bi-calendar-event mr-2"></i>Upcoming Schedule</h6>
@@ -64,7 +66,7 @@ function DashboardPage({ onNavigate, profile, notifications, offers, requests, b
         </div>
       </div>
 
-      {}
+      {/* number boxes: click one to open that page */}
       <div className="grid gap-4 md:grid-cols-3">
         {stats.map((s) => (
           <button key={s.label} onClick={() => onNavigate(s.page)} className="card py-4 text-center">

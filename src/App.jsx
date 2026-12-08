@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { useLocalStorage } from "./useLocalStorage";
+import { fullName, chatKey, samplePeers, sampleOffers, sampleRequests } from "./data";
 import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
 import LoginPage from "./components/LoginPage";
+import ConfirmModal from "./components/ConfirmModal.jsx";
 import DashboardPage from "./components/DashboardPage";
 import PendingPage from "./components/PendingPage";
 import LendPage from "./components/LendPage";
@@ -11,8 +13,8 @@ import PeersPage from "./components/PeersPage";
 import MessagesPage from "./components/MessagesPage";
 import ProfilePage from "./components/ProfilePage";
 import SettingsPage from "./components/SettingsPage";
-import { fullName, chatKey, samplePeers, sampleOffers, sampleRequests, autoReplies } from "./data";
 
+// the menu links (an array of objects, rendered with .map() in the Sidebar)
 const links = [
   { name: "Dashboard", icon: "bi-grid-fill" },
   { name: "Pending", icon: "bi-clock-fill" },
@@ -24,6 +26,7 @@ const links = [
   { name: "Settings", icon: "bi-gear-fill" },
 ];
 
+// page name -> page component
 const pages = {
   Dashboard: DashboardPage,
   Pending: PendingPage,
@@ -35,70 +38,81 @@ const pages = {
   Settings: SettingsPage,
 };
 
+// App holds ALL the shared state (this is "lifting state up").
+// It sends data and functions down to the pages through props.
 function App() {
-  const [users, setUsers] = useLocalStorage("pahiram-users", samplePeers);
-  const [currentEmail, setCurrentEmail] = useLocalStorage("pahiram-current", null);
-  const [allOffers, setAllOffers] = useLocalStorage("pahiram-offers", sampleOffers);
-  const [allRequests, setAllRequests] = useLocalStorage("pahiram-requests", sampleRequests);
-  const [deals, setDeals] = useLocalStorage("pahiram-deals", []);
-  const [allNotifications, setAllNotifications] = useLocalStorage("pahiram-notifications", []);
-  const [chats, setChats] = useLocalStorage("pahiram-chats", {});
-  const [theme, setTheme] = useLocalStorage("pahiram-theme", "Dark");
+  // ---- saved in the browser (still there after a refresh) ----
+  // the "v2" in the keys just means a fresh start
+  const [users, setUsers] = useLocalStorage("pahiram-v2-users", samplePeers);
+  const [currentEmail, setCurrentEmail] = useLocalStorage("pahiram-v2-current", null);
+  const [allOffers, setAllOffers] = useLocalStorage("pahiram-v2-offers", sampleOffers);
+  const [allRequests, setAllRequests] = useLocalStorage("pahiram-v2-requests", sampleRequests);
+  const [deals, setDeals] = useLocalStorage("pahiram-v2-deals", []); // things people borrowed / fulfilled
+  const [allNotifs, setAllNotifs] = useLocalStorage("pahiram-v2-notifs", []);
+  const [chats, setChats] = useLocalStorage("pahiram-v2-chats", {});
+  const [theme, setTheme] = useLocalStorage("pahiram-v2-theme", "Dark");
 
+  // ---- temporary (only matters while the page is open) ----
   const [page, setPage] = useState("Dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [activeChat, setActiveChat] = useState(null);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
+  // useEffect: when the theme changes, put it on <html>. The CSS reads it from there
   useEffect(() => {
     document.documentElement.dataset.theme = theme.toLowerCase();
   }, [theme]);
 
+  // ---- who is logged in + the lists filtered for them ----
   const profile = users.find((u) => u.email === currentEmail);
   const email = profile ? profile.email : null;
 
-  const offers = allOffers.filter((o) => o.owner === email);
-  const requests = allRequests.filter((r) => r.owner === email);
-  const availableItems = allOffers.filter((o) => o.owner !== email);
-  const communityRequests = allRequests.filter((r) => r.owner !== email);
+  const offers = allOffers.filter((o) => o.owner === email); // my offers
+  const requests = allRequests.filter((r) => r.owner === email); // my requests
+  const availableItems = allOffers.filter((o) => o.owner !== email); // offered by others
+  const communityRequests = allRequests.filter((r) => r.owner !== email); // requested by others
   const borrowing = deals.filter((d) => d.user === email && d.type === "borrow").map((d) => d.item);
   const fulfilling = deals.filter((d) => d.user === email && d.type === "fulfill").map((d) => d.item);
-  const notifications = allNotifications.filter((n) => n.user === email);
-  const peers = users.filter((u) => u.email !== email);
+  const notifications = allNotifs.filter((n) => n.user === email);
+  const peers = users.filter((u) => u.email !== email); // everyone else
 
+  // owner's name looked up from the users list (so it updates if they edit their profile)
   const nameOf = (ownerEmail) => {
     const user = users.find((u) => u.email === ownerEmail);
     return user ? fullName(user) : "Unknown member";
   };
 
+  // add a notification for someone (default: me). A toast pops up if it's mine
   const notify = (text, to = email) => {
     const id = Date.now() + Math.random();
-    setAllNotifications((prev) => [{ id, user: to, text }, ...prev]);
+    setAllNotifs((prev) => [{ id, user: to, text }, ...prev]);
     if (to === email) {
       setToast({ id, text });
-      setTimeout(() => setToast((cur) => (cur && cur.id === id ? null : cur)), 3000);
+      setTimeout(() => setToast((now) => (now && now.id === id ? null : now)), 3000);
     }
   };
 
-  const clearNotifications = () =>
-    setAllNotifications(allNotifications.filter((n) => n.user !== email));
+  // update my profile inside the users list
+  const setProfile = (changes) =>
+    setUsers(users.map((u) => (u.email === email ? { ...u, ...changes } : u)));
 
-  const setProfile = (updated) =>
-    setUsers(users.map((u) => (u.email === email ? { ...u, ...updated } : u)));
-
+  // ---- login / logout / delete ----
+  // returns "" if it worked, or an error message for the login form
   const login = (firstName, lastName, loginEmail) => {
     const clean = loginEmail.trim().toLowerCase();
 
     if (users.some((u) => u.email === clean)) {
-      setCurrentEmail(clean);
+      setCurrentEmail(clean); // existing account: just log in
       setPage("Dashboard");
       return "";
     }
-
     if (!firstName.trim() || !lastName.trim()) {
       return "New email: enter your first and last name to create your account.";
     }
+
+    // new email: create the account. This is how new people get added to Peers
     const newUser = {
       email: clean,
       firstName: firstName.trim(),
@@ -116,25 +130,26 @@ function App() {
   };
 
   const logout = () => {
+    setConfirmLogout(false);
     setCurrentEmail(null);
     setMenuOpen(false);
     setActiveChat(null);
   };
 
+  // remove the account and everything that belongs to it
   const deleteAccount = () => {
     setAllOffers(allOffers.filter((o) => o.owner !== email));
     setAllRequests(allRequests.filter((r) => r.owner !== email));
     setDeals(deals.filter((d) => d.user !== email));
-    setAllNotifications(allNotifications.filter((n) => n.user !== email));
-    setChats(
-      Object.fromEntries(Object.entries(chats).filter(([key]) => !key.split("|").includes(email)))
-    );
+    setAllNotifs(allNotifs.filter((n) => n.user !== email));
+    setChats(Object.fromEntries(Object.entries(chats).filter(([key]) => !key.split("|").includes(email))));
     setUsers(users.filter((u) => u.email !== email));
     setCurrentEmail(null);
     setActiveChat(null);
     setDeleted(true);
   };
 
+  // ---- posting and cancelling ----
   const addRequest = (data) => {
     setAllRequests([...allRequests, { id: Date.now(), owner: email, ...data }]);
     notify(`You posted a request for “${data.name}”.`);
@@ -143,7 +158,6 @@ function App() {
     setAllRequests(allRequests.filter((r) => r.id !== item.id));
     notify(`You cancelled your request for “${item.name}”.`);
   };
-
   const addOffer = (data) => {
     setAllOffers([...allOffers, { id: Date.now(), owner: email, ...data }]);
     notify(`You offered “${data.name}”.`);
@@ -153,6 +167,7 @@ function App() {
     notify(`You cancelled your offer for “${item.name}”.`);
   };
 
+  // ---- borrowing and fulfilling (the owner gets a notification too) ----
   const toggleBorrow = (item) => {
     const id = `borrow-${item.id}-${email}`;
     if (deals.some((d) => d.id === id)) {
@@ -179,55 +194,48 @@ function App() {
     }
   };
 
+  // ---- messages ----
   const startChat = (peer) => {
     const key = chatKey(email, peer.email);
-    setChats((prev) => (prev[key] ? prev : { ...prev, [key]: [] }));
+    setChats((prev) => (prev[key] ? prev : { ...prev, [key]: [] })); // make the chat if it's new
     setActiveChat(peer.email);
     setPage("Messages");
   };
 
-  const sendMessage = (peer, text) => {
-    const key = chatKey(email, peer.email);
-    const add = (from, body) =>
-      setChats((prev) => ({
-        ...prev,
-        [key]: [...(prev[key] || []), { id: Date.now() + Math.random(), from, text: body }],
-      }));
-
-    add(email, text);
-
-    if (peer.sample) {
-      setTimeout(() => {
-        add(peer.email, autoReplies[Math.floor(Math.random() * autoReplies.length)]);
-        notify(`${peer.firstName} replied to your message.`);
-      }, 1200);
-    } else {
-      notify(`${profile.firstName} sent you a message.`, peer.email);
-    }
+  // used by the "Message" button on item cards (finds the owner, then opens the chat)
+  const messageOwner = (ownerEmail) => {
+    const owner = users.find((u) => u.email === ownerEmail);
+    if (owner) startChat(owner);
   };
 
+  const sendMessage = (peer, text) => {
+    const key = chatKey(email, peer.email);
+    setChats((prev) => ({
+      ...prev,
+      [key]: [...(prev[key] || []), { id: Date.now(), from: email, text }],
+    }));
+    notify(`${profile.firstName} sent you a message.`, peer.email);
+  };
+
+  // everything the pages might need, sent down as props
   const shared = {
     onNavigate: setPage,
     theme, setTheme, profile, setProfile, notify, nameOf, email, peers,
     offers, requests, availableItems, communityRequests, borrowing, fulfilling, notifications,
     addRequest, cancelRequest, addOffer, cancelOffer, toggleBorrow, toggleFulfill,
-    chats, activeChat, setActiveChat, startChat, sendMessage,
+    chats, activeChat, setActiveChat, startChat, messageOwner, sendMessage,
     onDeleteAccount: deleteAccount,
   };
 
+  // after deleting an account
   if (deleted) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
         <div className="card max-w-md p-6 text-center">
           <i className="bi bi-person-x-fill text-5xl text-muted"></i>
           <h4 className="my-2 text-2xl font-bold">Account deleted</h4>
-          <p className="mb-4 text-sm text-muted">
-            Your account, listings and chats have been removed.
-          </p>
-          <button
-            onClick={() => setDeleted(false)}
-            className="rounded-full bg-mint px-4 py-1.5 text-sm font-semibold text-mint-ink hover:bg-mint-hover"
-          >
+          <p className="mb-4 text-sm text-muted">Your account, listings and chats have been removed.</p>
+          <button onClick={() => setDeleted(false)} className="rounded-full bg-mint px-4 py-1.5 text-sm font-semibold text-mint-ink hover:bg-mint-hover">
             Back to login
           </button>
         </div>
@@ -235,9 +243,8 @@ function App() {
     );
   }
 
-  if (!profile) {
-    return <LoginPage onLogin={login} />;
-  }
+  // nobody is logged in: show the login page instead of the app (conditional rendering)
+  if (!profile) return <LoginPage onLogin={login} />;
 
   return (
     <div className="flex min-h-screen">
@@ -247,17 +254,18 @@ function App() {
         onSelect={setPage}
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
-        onLogout={logout}
+        onLogout={() => setConfirmLogout(true)}
       />
 
       <div className="min-w-0 flex-1">
         <TopBar
           onMenuClick={() => setMenuOpen(true)}
           notifications={notifications}
-          onClear={clearNotifications}
+          onClear={() => setAllNotifs(allNotifs.filter((n) => n.user !== email))}
         />
         <main className="p-6">
-          {}
+          {/* .map() renders every page but only the current one is visible,
+              so each page keeps its own state when you switch */}
           {Object.entries(pages).map(([name, Page]) => (
             <div key={name} hidden={page !== name}>
               <Page {...shared} />
@@ -266,6 +274,18 @@ function App() {
         </main>
       </div>
 
+      {/* "Are you sure?" before logging out */}
+      <ConfirmModal
+        open={confirmLogout}
+        title="Log out?"
+        text="You can log back in anytime. Your data stays saved."
+        confirmLabel="Yes, log out"
+        cancelLabel="Stay logged in"
+        onConfirm={logout}
+        onCancel={() => setConfirmLogout(false)}
+      />
+
+      {/* toast: pops up for 3 seconds on every notification */}
       {toast && (
         <div className="card fixed bottom-4 right-4 z-50 max-w-xs px-4 py-3 text-sm shadow-lg">
           <i className="bi bi-bell-fill mr-2 text-mint"></i>

@@ -1,23 +1,24 @@
 import { useState, useRef, useEffect } from "react";
 import { fullName, initials, chatKey } from "../data";
 
+// Left: list of chats. Right: the open chat. Messages are saved, so they stay after a refresh
 function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveChat, sendMessage }) {
-  const [text, setText] = useState("");
-  const listRef = useRef(null);
+  const [text, setText] = useState(""); // the message being typed (controlled input)
+  const listRef = useRef(null); // lets me scroll the message list
 
   const keyFor = (peer) => chatKey(email, peer.email);
-
-  const conversations = peers.filter((p) => chats[keyFor(p)]);
+  const conversations = peers.filter((p) => chats[keyFor(p)]); // peers I have a chat with
   const activePeer = peers.find((p) => p.email === activeChat);
   const messages = activePeer ? chats[keyFor(activePeer)] || [] : [];
 
+  // scroll down to the newest message whenever one is added
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [messages.length, activeChat]);
 
   const handleSend = (e) => {
     e.preventDefault();
-    if (!text.trim()) return; 
+    if (!text.trim()) return; // no empty messages
     sendMessage(activePeer, text.trim());
     setText("");
   };
@@ -27,7 +28,7 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
       <h4 className="mb-3 text-2xl font-bold">Messages</h4>
 
       <div className="grid gap-4 lg:grid-cols-12">
-        {/* Left box: list of conversations */}
+        {/* left box: conversations */}
         <div className="card flex h-[calc(100vh-11rem)] min-h-80 flex-col overflow-hidden lg:col-span-3">
           <div className="border-b border-cardline px-4 py-3 font-bold">Conversations</div>
 
@@ -35,7 +36,7 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
             <p className="p-4 text-center text-sm text-muted">
               No conversations yet. Visit{" "}
               <button onClick={() => onNavigate("Peers")} className="text-mint">Peers</button>{" "}
-              to message someone.
+              or message someone from an item.
             </p>
           ) : (
             <ul className="overflow-y-auto">
@@ -45,9 +46,7 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
                   <li key={p.email}>
                     <button
                       onClick={() => setActiveChat(p.email)}
-                      className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-tertiary ${
-                        activeChat === p.email ? "bg-tertiary" : ""
-                      }`}
+                      className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-tertiary ${activeChat === p.email ? "bg-tertiary" : ""}`}
                     >
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mint text-sm font-bold text-mint-ink">
                         {initials(fullName(p))}
@@ -66,15 +65,13 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
           )}
         </div>
 
-        {}
+        {/* right box: the open chat */}
         <div className="card flex h-[calc(100vh-11rem)] min-h-80 flex-col overflow-hidden lg:col-span-9">
           {!activePeer ? (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
               <i className="bi bi-chat-dots-fill text-5xl text-muted"></i>
               <h6 className="mb-1 mt-2 font-bold">No conversation selected</h6>
-              <p className="text-sm text-muted">
-                Pick a conversation from the list or message a peer from the Peers tab.
-              </p>
+              <p className="text-sm text-muted">Pick a conversation from the list or message a peer from the Peers tab.</p>
             </div>
           ) : (
             <>
@@ -84,22 +81,18 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
               </div>
 
               <div ref={listRef} className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
-                {messages.length === 0 && (
-                  <p className="m-auto text-sm text-muted">Say hi to {activePeer.firstName}!</p>
-                )}
+                {messages.length === 0 && <p className="m-auto text-sm text-muted">Say hi to {activePeer.firstName}!</p>}
+                {/* my messages are mint and on the right, theirs are gray and on the left */}
                 {messages.map((m) => (
                   <div
                     key={m.id}
-                    className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${
-                      m.from === email ? "ml-auto bg-mint text-mint-ink" : "bg-tertiary"
-                    }`}
+                    className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${m.from === email ? "ml-auto bg-mint text-mint-ink" : "bg-tertiary"}`}
                   >
                     {m.text}
                   </div>
                 ))}
               </div>
 
-              {}
               <form onSubmit={handleSend} className="flex gap-2 border-t border-cardline p-3">
                 <input
                   value={text}
@@ -107,9 +100,7 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
                   placeholder="Type a message..."
                   className="w-full rounded-full border border-line bg-page px-4 py-1.5 text-sm outline-none focus:border-mint"
                 />
-                <button type="submit" className="rounded-full bg-mint px-4 py-1.5 text-sm font-semibold text-mint-ink hover:bg-mint-hover">
-                  Send
-                </button>
+                <button type="submit" className="rounded-full bg-mint px-4 py-1.5 text-sm font-semibold text-mint-ink hover:bg-mint-hover">Send</button>
               </form>
             </>
           )}

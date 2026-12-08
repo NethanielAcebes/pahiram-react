@@ -1,15 +1,12 @@
 import { useState } from "react";
 
+// The top bar: burger button (phones) and the notification bell
 function TopBar({ onMenuClick, notifications, onClear }) {
-  const [bellOpen, setBellOpen] = useState(false);
+  const [bellOpen, setBellOpen] = useState(false); // useState: is the dropdown open?
 
   return (
     <header className="flex items-center border-b border-line px-6 py-3">
-      <button
-        className="rounded-md border border-outline px-2.5 py-1 text-muted lg:hidden"
-        onClick={onMenuClick}
-        aria-label="Open menu"
-      >
+      <button className="rounded-md border border-outline px-2.5 py-1 text-muted lg:hidden" onClick={onMenuClick} aria-label="Open menu">
         <i className="bi bi-list"></i>
       </button>
 
@@ -20,7 +17,7 @@ function TopBar({ onMenuClick, notifications, onClear }) {
           aria-label="Notifications"
         >
           <i className="bi bi-bell-fill"></i>
-          {}
+          {/* red number badge, only when there are notifications */}
           {notifications.length > 0 && (
             <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
               {notifications.length}
@@ -42,9 +39,7 @@ function TopBar({ onMenuClick, notifications, onClear }) {
             ) : (
               <ul className="max-h-72 overflow-y-auto">
                 {notifications.map((n) => (
-                  <li key={n.id} className="border-b border-line px-4 py-2 text-sm last:border-b-0">
-                    {n.text}
-                  </li>
+                  <li key={n.id} className="border-b border-line px-4 py-2 text-sm last:border-b-0">{n.text}</li>
                 ))}
               </ul>
             )}

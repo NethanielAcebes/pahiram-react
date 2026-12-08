@@ -8,7 +8,9 @@ import ItemCard from "./ItemCard";
 import RequestModal from "./RequestModal";
 import { categories } from "../data";
 
-function LendPage({ offers, communityRequests, nameOf, fulfilling, addOffer, cancelOffer, toggleFulfill }) {
+// Lend page: the items I offered on top, requests from other members below.
+// It works the same way as the Borrow page, just the other direction
+function LendPage({ offers, communityRequests, nameOf, messageOwner, fulfilling, addOffer, cancelOffer, toggleFulfill }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [showModal, setShowModal] = useState(false);
@@ -28,56 +30,33 @@ function LendPage({ offers, communityRequests, nameOf, fulfilling, addOffer, can
         onAction={() => setShowModal(true)}
       />
 
-      <FilterBar
-        search={search}
-        setSearch={setSearch}
-        category={category}
-        setCategory={setCategory}
-        categories={categories}
-      />
+      <FilterBar search={search} setSearch={setSearch} category={category} setCategory={setCategory} categories={categories} />
 
       <SectionTitle title="My Offered Items" count={offers.length} />
       {offers.length === 0 ? (
-        <EmptyState
-          icon="bi-inbox-fill"
-          title="No items offered yet"
-          text="Get started by clicking the button below."
-          buttonLabel="Offer an Item"
-          onButtonClick={() => setShowModal(true)}
-        />
+        <EmptyState icon="bi-inbox-fill" title="No items offered yet" text="Get started by clicking the button below." buttonLabel="Offer an Item" onButtonClick={() => setShowModal(true)} />
       ) : (
         <CardGrid>
           {offers.map((o) => (
-            <ItemCard
-              key={o.id}
-              {...o}
-              badge="Offered"
-              removeLabel="Cancel Offer"
-              onRemove={() => cancelOffer(o)}
-            />
+            <ItemCard key={o.id} {...o} badge="Offered" removeLabel="Cancel Offer" onRemove={() => cancelOffer(o)} />
           ))}
         </CardGrid>
       )}
 
       <SectionTitle title="Community Requests to Fulfill" count={filtered.length} />
       {communityRequests.length === 0 ? (
-        <EmptyState
-          icon="bi-inbox-fill"
-          title="No requests yet"
-          text="Requests posted by other members will show up here."
-        />
+        <EmptyState icon="bi-inbox-fill" title="No requests yet" text="Requests posted by other members will show up here." />
       ) : (
         <>
           <CardGrid>
             {filtered.map((req) => (
               <ItemCard
-                key={req.id}
-                {...req}
+                key={req.id} {...req}
                 badge={`Requested by ${nameOf(req.owner)}`}
-                actionLabel="Fulfill Request →"
-                doneLabel="Fulfilling ✓ (tap to cancel)"
+                actionLabel="Fulfill Request →" cancelLabel="Cancel Fulfilling"
                 active={fulfilling.some((f) => f.id === req.id)}
                 onAction={() => toggleFulfill(req)}
+                ownerName={nameOf(req.owner)} onMessage={() => messageOwner(req.owner)}
               />
             ))}
           </CardGrid>
