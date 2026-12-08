@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Colors of the default (Dark) theme. The whole site reads these variables */
+/* These are the colors of the Dark theme. The whole website uses them. */
 @theme {
   --color-page: #0f172a;
   --color-body: #e2e8f0;
@@ -18,8 +18,8 @@
   --color-mint-ink: #064e3b;
 }
 
-/* Other themes: same variable names, different colors.
-   App.jsx puts data-theme="ocean" (etc.) on <html> when you pick one in Settings */
+/* The other themes use the same color names with different colors.
+   When you pick a theme in Settings, the page gets a label and these colors take over. */
 html[data-theme="light"] {
   color-scheme: light;
   --color-page: #f1f5f9; --color-body: #0f172a; --color-muted: #64748b; --color-soft: #334155;
@@ -52,16 +52,17 @@ html[data-theme="midnight"] {
   --color-mint-end: #ddd6fe; --color-mint-ink: #1e1b4b;
 }
 
-/* Same idea as usdesign.css: everything a bit smaller so it fits at 100% zoom */
+/* This makes everything a little smaller, so the page fits on the screen. */
 html { font-size: 80%; color-scheme: dark; }
 
+/* This sets the page background, the text color, and the font. */
 body {
   background-color: var(--color-page);
   color: var(--color-body);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-/* My own reusable "card" class (same look as .card in my Bootstrap usdesign.css) */
+/* This is my own "card" style: a rounded box with a border. I use it on every page. */
 @utility card {
   border-radius: 1rem;
   border: 1px solid var(--color-cardline);

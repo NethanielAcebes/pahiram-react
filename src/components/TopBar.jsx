@@ -1,11 +1,13 @@
 import { useState } from "react";
 
-// The top bar: burger button (phones) and the notification bell
+// This is the top bar. It has the menu button for phones and the notification bell.
 function TopBar({ onMenuClick, notifications, onClear }) {
-  const [bellOpen, setBellOpen] = useState(false); // useState: is the dropdown open?
+  // This remembers if the bell list is open or closed.
+  const [bellOpen, setBellOpen] = useState(false);
 
   return (
     <header className="flex items-center border-b border-line px-6 py-3">
+      {/* This menu button only shows on phones. */}
       <button className="rounded-md border border-outline px-2.5 py-1 text-muted lg:hidden" onClick={onMenuClick} aria-label="Open menu">
         <i className="bi bi-list"></i>
       </button>
@@ -17,7 +19,7 @@ function TopBar({ onMenuClick, notifications, onClear }) {
           aria-label="Notifications"
         >
           <i className="bi bi-bell-fill"></i>
-          {/* red number badge, only when there are notifications */}
+          {/* The red number shows how many notifications there are. */}
           {notifications.length > 0 && (
             <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
               {notifications.length}
@@ -25,6 +27,7 @@ function TopBar({ onMenuClick, notifications, onClear }) {
           )}
         </button>
 
+        {/* The notification list only shows after you click the bell. */}
         {bellOpen && (
           <div className="absolute right-0 z-20 mt-2 w-72 rounded-lg border border-cardline bg-card shadow-lg">
             <div className="flex items-center justify-between border-b border-cardline px-4 py-2 text-sm">

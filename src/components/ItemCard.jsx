@@ -1,14 +1,14 @@
 import { useState } from "react";
-import ConfirmModal from "./ConfirmModal.jsx";
+import ConfirmModal from "./ConfirmModal";
 
-// backup icon per category (an item can also bring its own icon)
+// Each category has its own icon, in case an item doesn't have one.
 const categoryIcons = {
   Tech: "bi-laptop",
   Academics: "bi-mortarboard-fill",
   Others: "bi-box-seam-fill",
 };
 
-// small gray label (date, time, place)
+// This is the small gray label for the date, time, and place.
 function Chip({ icon, text }) {
   return (
     <span className="rounded bg-tertiary px-2 py-1 text-xs text-muted">
@@ -20,23 +20,26 @@ function Chip({ icon, text }) {
 
 const redButton = "rounded-full border border-red-400 py-1.5 text-sm font-semibold text-red-400 hover:bg-red-500/10";
 
-// One item card. It's reused on Borrow, Lend and Pending. Everything comes in as props:
-//  - actionLabel / cancelLabel / active / onAction : the borrow or fulfill button (toggles)
-//  - removeLabel / onRemove                        : cancel button for things I posted
-//  - ownerName / onMessage                         : the "Message" button
+// This is one item card. I use it on the Borrow, Lend, and Pending pages.
+// Everything it shows and does comes in as props:
+//   actionLabel, cancelLabel, active, onAction = the Request or Fulfill button, and its Cancel version
+//   removeLabel, onRemove = the Cancel button for things I posted
+//   ownerName, onMessage = the Message button
 function ItemCard({
   name, description, category, icon, date, time, location, badge,
   actionLabel, cancelLabel, active, onAction,
   removeLabel, onRemove,
   ownerName, onMessage,
 }) {
-  const [confirming, setConfirming] = useState(false); // is the "Are you sure?" open?
+  // This remembers if the "Are you sure?" pop-up is open.
+  const [confirming, setConfirming] = useState(false);
 
-  // runs only after the user presses "Yes, cancel"
+  // This runs after you press "Yes, cancel".
+  // If I borrowed or fulfilled the item, it undoes that. Otherwise, it removes the item I posted.
   const confirmCancel = () => {
     setConfirming(false);
-    if (active) onAction(); // undo the borrow / fulfill
-    else onRemove(); // remove the thing I posted
+    if (active) onAction();
+    else onRemove();
   };
 
   return (
@@ -56,26 +59,26 @@ function ItemCard({
         <Chip icon="bi-geo-alt-fill" text={location} />
       </div>
 
-      {/* buttons at the bottom of the card (conditional rendering decides which ones show) */}
+      {/* These are the buttons at the bottom of the card. */}
       <div className="mt-auto flex flex-col gap-2">
-        {/* not requested yet: the normal button */}
+        {/* Not requested yet: show the normal button. */}
         {actionLabel && !active && (
           <button onClick={onAction} className="rounded-full bg-mint py-1.5 text-sm font-semibold text-mint-ink hover:bg-mint-hover">
             {actionLabel}
           </button>
         )}
 
-        {/* already requested: cancel (asks first) */}
+        {/* Already requested: show the red Cancel button. It asks "Are you sure?" first. */}
         {actionLabel && active && (
           <button onClick={() => setConfirming(true)} className={redButton}>{cancelLabel}</button>
         )}
 
-        {/* things I posted: cancel (asks first) */}
+        {/* Posted by me: show a red Cancel button. It asks first too. */}
         {onRemove && (
           <button onClick={() => setConfirming(true)} className={redButton}>{removeLabel}</button>
         )}
 
-        {/* message the owner, like Facebook Marketplace. Shows once I've requested the item */}
+        {/* After requesting, this Message button lets me chat with the owner, like Facebook Marketplace. */}
         {onMessage && (active || onRemove) && (
           <button onClick={onMessage} className="rounded-full border border-mint py-1.5 text-sm font-semibold text-mint hover:bg-tertiary">
             <i className="bi bi-chat-dots-fill mr-1"></i>
@@ -84,6 +87,7 @@ function ItemCard({
         )}
       </div>
 
+      {/* This is the "Are you sure?" pop-up for cancelling. */}
       <ConfirmModal
         open={confirming}
         title="Cancel this?"

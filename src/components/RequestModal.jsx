@@ -3,7 +3,7 @@ import { useState } from "react";
 const emptyForm = { name: "", category: "Tech", description: "", date: "", time: "", location: "" };
 const inputClass = "w-full rounded-md border border-line bg-page px-3 py-1.5 text-sm outline-none focus:border-mint";
 
-// little helper so each label + input isn't repeated
+// This small helper draws a label with its input, so I don't repeat the same code.
 function Field({ label, children }) {
   return (
     <div className="mb-3">
@@ -13,31 +13,34 @@ function Field({ label, children }) {
   );
 }
 
-// The pop-up form used for "Add a New Request" and "Offer an Item".
-// It's a controlled form: one state object holds all the input values
+// This is the pop-up form for posting a request or offering an item.
 function RequestModal({ open, onClose, onSubmit, categories, title, submitLabel }) {
+  // This remembers what is typed in the form, and any error message.
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
 
-  if (!open) return null; // closed = nothing is drawn
+  // If the pop-up is closed, nothing is shown.
+  if (!open) return null;
 
+  // This updates the right box every time you type.
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
+  // This clears the form and closes the pop-up.
   const close = () => {
     setForm(emptyForm);
     setError("");
     onClose();
   };
 
+  // This runs when you submit. It checks the form first, then sends the data to App.
   const handleSubmit = (e) => {
-    e.preventDefault(); // stop the page from reloading
+    e.preventDefault(); // This stops the page from reloading.
 
-    // basic validation
     if (!form.name.trim() || !form.date || !form.location.trim()) {
       setError("Please fill in the item name, date, and location.");
       return;
     }
-    onSubmit(form); // sends the data up to App
+    onSubmit(form);
     close();
   };
 
@@ -78,6 +81,7 @@ function RequestModal({ open, onClose, onSubmit, categories, title, submitLabel 
           <input name="location" value={form.location} onChange={handleChange} placeholder="e.g. Library Lobby" className={inputClass} />
         </Field>
 
+        {/* The error message only shows when something is missing. */}
         {error && <p className="mb-3 text-sm text-red-400">{error}</p>}
 
         <div className="flex justify-end gap-2">

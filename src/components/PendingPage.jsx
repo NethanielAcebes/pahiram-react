@@ -4,7 +4,7 @@ import EmptyState from "./EmptyState";
 import CardGrid from "./CardGrid";
 import ItemCard from "./ItemCard";
 
-// Everything I have going on, in one place
+// This page shows everything I have going on, all in one place.
 function PendingPage({
   onNavigate, nameOf, messageOwner,
   offers, requests, borrowing, fulfilling, communityRequests,
@@ -16,6 +16,7 @@ function PendingPage({
     <div>
       <PageHeader title="Pending Items" subtitle="All your active lends, borrows, and community requests in one place." />
 
+      {/* These are the items I offered. */}
       <SectionTitle title="My Offered Items" count={offers.length} />
       {offers.length === 0 ? (
         <EmptyState icon="bi-inbox-fill" title="No offers yet" text="Get started by clicking the button below." buttonLabel="Offer an Item" onButtonClick={() => onNavigate("Lend")} />
@@ -27,6 +28,7 @@ function PendingPage({
         </CardGrid>
       )}
 
+      {/* These are the requests I posted. */}
       <SectionTitle title="My Requests" count={requests.length} />
       {requests.length === 0 ? (
         <EmptyState icon="bi-inbox-fill" title="No requests yet" text="Get started by clicking the button below." buttonLabel="Post a Request" onButtonClick={() => onNavigate("Borrow")} />
@@ -38,7 +40,7 @@ function PendingPage({
         </CardGrid>
       )}
 
-      {/* things I'm borrowing or lending right now (with a Message button) */}
+      {/* These are the items I'm borrowing or lending right now. Each one has a Message button. */}
       <SectionTitle title="Active Transactions" count={activeCount} />
       {activeCount === 0 ? (
         <EmptyState icon="bi-inbox-fill" title="No active transactions" text="Borrow an item or fulfill a request to see it here." />
@@ -61,6 +63,7 @@ function PendingPage({
         </CardGrid>
       )}
 
+      {/* These are the requests from other members that I can fulfill. */}
       <SectionTitle title="Community Requests to Fulfill" count={communityRequests.length} />
       {communityRequests.length === 0 ? (
         <EmptyState icon="bi-inbox-fill" title="No requests yet" text="Requests posted by other members will show up here." />

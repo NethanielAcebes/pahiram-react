@@ -1,6 +1,8 @@
-// One reusable "Are you sure?" pop-up. Used for logout, cancelling items and deleting the account.
+// This is a pop-up that asks "Are you sure?".
+// I use it for logging out, cancelling things, and deleting the account.
 function ConfirmModal({ open, title, text, confirmLabel, cancelLabel = "Go back", onConfirm, onCancel }) {
-  if (!open) return null; // conditional rendering: nothing is drawn while it's closed
+  // If the pop-up is closed, nothing is shown.
+  if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">

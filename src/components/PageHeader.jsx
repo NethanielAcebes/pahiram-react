@@ -1,4 +1,4 @@
-// Page title + subtitle, with an optional mint button on the right
+// This is the title at the top of every page. The button on the right is optional.
 function PageHeader({ title, subtitle, actionLabel, onAction }) {
   return (
     <div className="mb-4 flex flex-wrap items-start justify-between gap-2">

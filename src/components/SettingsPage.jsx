@@ -1,7 +1,7 @@
 import { useState } from "react";
-import ConfirmModal from "./ConfirmModal.jsx";
+import ConfirmModal from "./ConfirmModal";
 
-// the 6 themes. The gradient is just the little preview swatch
+// These are the 6 themes. The gradient is just the small color preview.
 const themes = [
   { name: "Light", gradient: "linear-gradient(115deg, #f8fafc 50%, #6ee7b7 50%)" },
   { name: "Dark", gradient: "linear-gradient(115deg, #0f172a 50%, #6ee7b7 50%)" },
@@ -11,16 +11,19 @@ const themes = [
   { name: "Midnight", gradient: "linear-gradient(115deg, #1e1b4b 50%, #a78bfa 50%)" },
 ];
 
+// This is the Settings page: the theme picker, my account info, and the delete account button.
 function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
-  const [confirming, setConfirming] = useState(false); // is the delete "Are you sure?" open?
+  // This remembers if the "Are you sure?" pop-up for deleting is open.
+  const [confirming, setConfirming] = useState(false);
 
+  // This runs when I click a theme. App then applies it to the whole website.
   const handleTheme = (name) => {
     if (name === theme) return;
-    setTheme(name); // App applies it to the whole site
+    setTheme(name);
     notify(`Theme changed to ${name}.`);
   };
 
-  // account info comes from the profile, so it updates when I edit my profile
+  // The account info comes from my profile, so it updates when I edit my profile.
   const account = [
     { label: "Email", value: profile.email },
     { label: "Full Name", value: `${profile.firstName} ${profile.lastName}` },
@@ -34,6 +37,7 @@ function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
       <p className="mb-3 text-sm text-muted">Customize your experience and manage your account.</p>
 
       <div className="grid gap-4 lg:grid-cols-2">
+        {/* This card has the theme buttons. The selected theme has a green border. */}
         <div className="card p-4">
           <h6 className="font-bold"><i className="bi bi-palette-fill mr-2 text-mint"></i>Appearance</h6>
           <p className="mb-3 text-sm text-muted">Choose a color theme for the interface.</p>
@@ -51,6 +55,7 @@ function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
           </div>
         </div>
 
+        {/* This card shows my account information. */}
         <div className="card p-4">
           <h6 className="font-bold"><i className="bi bi-person-fill mr-2 text-mint"></i>Account Information</h6>
           <p className="mb-3 text-sm text-muted">Your current account details on this device.</p>
@@ -63,7 +68,7 @@ function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
         </div>
       </div>
 
-      {/* danger zone */}
+      {/* This is the red Danger Zone. The delete button asks "Are you sure?" first. */}
       <div className="mt-4 rounded-xl border border-[#842029] bg-[#2c0b0e] p-4 text-[#ea868f]">
         <h6 className="mb-1 font-bold"><i className="bi bi-exclamation-triangle-fill mr-2"></i>Danger Zone</h6>
         <p className="mb-2 text-sm">
@@ -74,6 +79,7 @@ function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
         </button>
       </div>
 
+      {/* This is the "Are you sure?" pop-up for deleting the account. */}
       <ConfirmModal
         open={confirming}
         title="Delete your account?"

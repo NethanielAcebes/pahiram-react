@@ -4,31 +4,35 @@ const majors = ["Information Technology", "Computer Science", "Engineering", "Bu
 const inputClass = "w-full rounded-md border border-line bg-page px-3 py-1.5 text-sm outline-none focus:border-mint";
 const labelClass = "mb-1 block text-sm font-semibold";
 
-// The profile lives in App, so when I save here the Dashboard, Settings and Peers all update too
+// This is the Profile page. The profile is kept in App,
+// so when I save here, the Dashboard, Settings, and Peers update too.
 function ProfilePage({ profile, setProfile, notify }) {
-  const [form, setForm] = useState(profile); // what is typed in the inputs
+  // This remembers what is typed in the form, and the message under it.
+  const [form, setForm] = useState(profile);
   const [message, setMessage] = useState("");
   const trustScore = 0;
 
+  // This updates the right box every time you type.
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
+  // This runs when I click Save Changes. Both names are required.
   const handleSave = () => {
-    // basic validation
     if (!form.firstName.trim() || !form.lastName.trim()) {
       setMessage("First name and last name are required.");
       return;
     }
-    setProfile({ ...form, avatar: profile.avatar }); // updates the whole site
+    setProfile({ ...form, avatar: profile.avatar });
     setMessage("Changes saved.");
     notify("Your profile was updated.");
   };
 
+  // This runs when I click Cancel. It throws away what I typed.
   const handleCancel = () => {
-    setForm(profile); // throw away what I typed
+    setForm(profile);
     setMessage("");
   };
 
-  // change profile photo. FileReader turns the picture into text so it can be saved
+  // This changes my profile photo. FileReader turns the picture into text so it can be saved.
   const handleAvatar = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -46,7 +50,7 @@ function ProfilePage({ profile, setProfile, notify }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-12">
-      {/* left: profile card (shows the saved profile) */}
+      {/* Left side: the profile card. It shows my saved profile. */}
       <div className="card p-4 text-center lg:col-span-3">
         <div className="relative mx-auto mb-2 inline-block">
           {profile.avatar ? (
@@ -56,7 +60,7 @@ function ProfilePage({ profile, setProfile, notify }) {
               <i className="bi bi-person-fill"></i>
             </div>
           )}
-          {/* the camera is a label for a hidden file input */}
+          {/* The camera button opens a hidden file picker. */}
           <label className="absolute bottom-0 right-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-outline bg-sidebar text-xs text-mint">
             <i className="bi bi-camera-fill"></i>
             <input type="file" accept="image/*" className="hidden" onChange={handleAvatar} />
@@ -73,6 +77,7 @@ function ProfilePage({ profile, setProfile, notify }) {
           <div className="flex justify-between"><span>Items Borrowed</span><span>0</span></div>
         </div>
 
+        {/* This is the trust score with its progress bar. */}
         <div className="rounded-xl border border-line p-3">
           <div className="mb-1 text-sm font-bold text-muted">TRUST SCORE</div>
           <div className="text-3xl font-bold">{trustScore}<small className="text-base text-muted">/100</small></div>
@@ -83,7 +88,7 @@ function ProfilePage({ profile, setProfile, notify }) {
         </div>
       </div>
 
-      {/* right: edit form (controlled inputs) */}
+      {/* Right side: the form where I edit my profile. */}
       <div className="card p-4 lg:col-span-9">
         <h6 className="font-bold">Profile Settings</h6>
         <p className="mb-3 text-sm text-muted">Update your personal information.</p>

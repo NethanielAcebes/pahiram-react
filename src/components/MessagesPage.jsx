@@ -1,24 +1,28 @@
 import { useState, useRef, useEffect } from "react";
 import { fullName, initials, chatKey } from "../data";
 
-// Left: list of chats. Right: the open chat. Messages are saved, so they stay after a refresh
+// This is the Messages page. The left side lists my chats and the right side shows the open chat.
+// Messages are saved, so they are still here after a refresh.
 function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveChat, sendMessage }) {
-  const [text, setText] = useState(""); // the message being typed (controlled input)
-  const listRef = useRef(null); // lets me scroll the message list
+  // This remembers the message being typed, and lets me scroll the message list.
+  const [text, setText] = useState("");
+  const listRef = useRef(null);
 
+  // These find the people I have a chat with, and the chat that is open right now.
   const keyFor = (peer) => chatKey(email, peer.email);
-  const conversations = peers.filter((p) => chats[keyFor(p)]); // peers I have a chat with
+  const conversations = peers.filter((p) => chats[keyFor(p)]);
   const activePeer = peers.find((p) => p.email === activeChat);
   const messages = activePeer ? chats[keyFor(activePeer)] || [] : [];
 
-  // scroll down to the newest message whenever one is added
+  // Whenever a new message is added, this scrolls down to it.
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [messages.length, activeChat]);
 
+  // This runs when I press Send. Empty messages are not allowed.
   const handleSend = (e) => {
     e.preventDefault();
-    if (!text.trim()) return; // no empty messages
+    if (!text.trim()) return;
     sendMessage(activePeer, text.trim());
     setText("");
   };
@@ -28,7 +32,7 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
       <h4 className="mb-3 text-2xl font-bold">Messages</h4>
 
       <div className="grid gap-4 lg:grid-cols-12">
-        {/* left box: conversations */}
+        {/* Left box: the list of my chats. */}
         <div className="card flex h-[calc(100vh-11rem)] min-h-80 flex-col overflow-hidden lg:col-span-3">
           <div className="border-b border-cardline px-4 py-3 font-bold">Conversations</div>
 
@@ -65,7 +69,7 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
           )}
         </div>
 
-        {/* right box: the open chat */}
+        {/* Right box: the chat that is open. */}
         <div className="card flex h-[calc(100vh-11rem)] min-h-80 flex-col overflow-hidden lg:col-span-9">
           {!activePeer ? (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
@@ -80,9 +84,9 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
                 <div className="text-xs text-muted">{activePeer.major}</div>
               </div>
 
+              {/* My messages are green and on the right. Their messages are gray and on the left. */}
               <div ref={listRef} className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
                 {messages.length === 0 && <p className="m-auto text-sm text-muted">Say hi to {activePeer.firstName}!</p>}
-                {/* my messages are mint and on the right, theirs are gray and on the left */}
                 {messages.map((m) => (
                   <div
                     key={m.id}
@@ -93,6 +97,7 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
                 ))}
               </div>
 
+              {/* This is the box where I type a message. */}
               <form onSubmit={handleSend} className="flex gap-2 border-t border-cardline p-3">
                 <input
                   value={text}

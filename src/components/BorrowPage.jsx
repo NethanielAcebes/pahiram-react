@@ -8,15 +8,16 @@ import ItemCard from "./ItemCard";
 import RequestModal from "./RequestModal";
 import { categories } from "../data";
 
-// Borrow page: my requests on top, items other members offered below.
-// availableItems = offered by others. requests = mine. Both come from App as props
+// This is the Borrow page. The top shows my own requests,
+// and the bottom shows the items other members offered.
+// The lists and functions come from App as props.
 function BorrowPage({ availableItems, nameOf, messageOwner, requests, borrowing, addRequest, cancelRequest, toggleBorrow }) {
-  // state that only this page needs
+  // These remember the search text, the selected tab, and if the pop-up form is open.
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [showModal, setShowModal] = useState(false);
 
-  // live search + category tab filter
+  // This keeps only the items that match the search and the selected tab.
   const filtered = availableItems.filter((item) => {
     const matchesCategory = category === "All" || item.category === category;
     const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase());
@@ -34,6 +35,7 @@ function BorrowPage({ availableItems, nameOf, messageOwner, requests, borrowing,
 
       <FilterBar search={search} setSearch={setSearch} category={category} setCategory={setCategory} categories={categories} />
 
+      {/* My Requests: shows a message if it's empty, otherwise one card for each request. */}
       <SectionTitle title="My Requests" count={requests.length} />
       {requests.length === 0 ? (
         <EmptyState icon="bi-inbox-fill" title="No requests posted yet" text="Get started by clicking the button below." buttonLabel="Post a Request" onButtonClick={() => setShowModal(true)} />
@@ -45,12 +47,12 @@ function BorrowPage({ availableItems, nameOf, messageOwner, requests, borrowing,
         </CardGrid>
       )}
 
+      {/* Available items: .map() draws one card for each item. */}
       <SectionTitle title="Available Items to Borrow" count={filtered.length} />
       {availableItems.length === 0 ? (
         <EmptyState icon="bi-inbox-fill" title="No items to borrow yet" text="Items offered by other members will show up here." />
       ) : (
         <>
-          {/* .map() draws one ItemCard per item. key must be unique */}
           <CardGrid>
             {filtered.map((item) => (
               <ItemCard
@@ -67,6 +69,7 @@ function BorrowPage({ availableItems, nameOf, messageOwner, requests, borrowing,
         </>
       )}
 
+      {/* This pop-up has the form for posting a new request. */}
       <RequestModal
         open={showModal}
         onClose={() => setShowModal(false)}
