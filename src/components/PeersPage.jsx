@@ -6,11 +6,9 @@ import EmptyState from "./EmptyState";
 import CardGrid from "./CardGrid";
 import { fullName, initials, chatKey } from "../data";
 
-// peers = every other account that has logged in on this browser
 function PeersPage({ peers, email, chats, startChat }) {
   const [search, setSearch] = useState("");
 
-  // Search by name, email or major
   const filtered = peers.filter((p) =>
     `${fullName(p)} ${p.email} ${p.major}`.toLowerCase().includes(search.toLowerCase())
   );

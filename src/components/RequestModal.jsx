@@ -12,7 +12,6 @@ const emptyForm = {
 const inputClass =
   "w-full rounded-md border border-line bg-page px-3 py-1.5 text-sm outline-none focus:border-mint";
 
-// Label + input wrapper so we don't repeat ourselves
 function Field({ label, children }) {
   return (
     <div className="mb-3">
@@ -23,14 +22,11 @@ function Field({ label, children }) {
 }
 
 function RequestModal({ open, onClose, onSubmit, categories }) {
-  // Controlled form: one state object holds every input's value
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
 
-  // Conditional rendering: nothing is drawn while the modal is closed
   if (!open) return null;
 
-  // Updates one field using the input's name attribute
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
@@ -42,15 +38,14 @@ function RequestModal({ open, onClose, onSubmit, categories }) {
   };
 
   const handleSubmit = (e) => {
-    e.preventDefault(); // stop the page from reloading
+    e.preventDefault(); 
 
-    // Basic validation
     if (!form.name.trim() || !form.date || !form.location.trim()) {
       setError("Please fill in the item name, date, and location.");
       return;
     }
 
-    onSubmit(form); // send the new request up to BorrowPage
+    onSubmit(form); 
     handleClose();
   };
 
@@ -98,7 +93,7 @@ function RequestModal({ open, onClose, onSubmit, categories }) {
           <input name="location" value={form.location} onChange={handleChange} placeholder="e.g. Library Lobby" className={inputClass} />
         </Field>
 
-        {/* Shows only when there is an error */}
+        {}
         {error && <p className="mb-3 text-sm text-red-400">{error}</p>}
 
         <div className="flex justify-end gap-2">

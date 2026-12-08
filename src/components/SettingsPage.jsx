@@ -10,16 +10,14 @@ const themes = [
 ];
 
 function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
-  // useState: is the delete confirmation pop-up open?
   const [confirming, setConfirming] = useState(false);
 
   const handleTheme = (name) => {
     if (name === theme) return;
-    setTheme(name); // App applies it to the whole site
+    setTheme(name);
     notify(`Theme changed to ${name}.`);
   };
 
-  // Account info comes from the profile, so it updates when the profile changes
    const account = [
     { label: "Email", value: profile.email },
     { label: "Full Name", value: `${profile.firstName} ${profile.lastName}` },
@@ -78,7 +76,7 @@ function SettingsPage({ theme, setTheme, profile, notify, onDeleteAccount }) {
         </button>
       </div>
 
-      {/* Confirmation pop-up: only renders when confirming is true */}
+      {}
       {confirming && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="card w-full max-w-sm p-5 text-center">

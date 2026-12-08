@@ -1,6 +1,4 @@
 import { useState, useEffect } from "react";
-
-// Works like useState, but the value is also saved in the browser (localStorage)
 export function useLocalStorage(key, initialValue) {
   const [value, setValue] = useState(() => {
     try {
@@ -11,12 +9,10 @@ export function useLocalStorage(key, initialValue) {
     }
   });
 
-  // Every time the value changes, save it
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      // storage full or blocked: the app still works, it just won't be saved
     }
   }, [key, value]);
 

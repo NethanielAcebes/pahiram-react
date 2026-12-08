@@ -1,7 +1,6 @@
 import { useState } from "react";
 
 function TopBar({ onMenuClick, notifications, onClear }) {
-  // useState: is the bell dropdown open or closed?
   const [bellOpen, setBellOpen] = useState(false);
 
   return (
@@ -21,7 +20,7 @@ function TopBar({ onMenuClick, notifications, onClear }) {
           aria-label="Notifications"
         >
           <i className="bi bi-bell-fill"></i>
-          {/* Red number badge, only shows when there are notifications */}
+          {}
           {notifications.length > 0 && (
             <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
               {notifications.length}

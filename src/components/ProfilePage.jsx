@@ -4,21 +4,19 @@ const majors = ["Information Technology", "Computer Science", "Engineering", "Bu
 const inputClass = "w-full rounded-md border border-line bg-page px-3 py-1.5 text-sm outline-none focus:border-mint";
 const labelClass = "mb-1 block text-sm font-semibold";
 
-// profile and setProfile come from App, so every page sees the same profile
 function ProfilePage({ profile, setProfile, notify }) {
-  const [form, setForm] = useState(profile); // what's typed in the inputs
+  const [form, setForm] = useState(profile);
   const [message, setMessage] = useState("");
   const trustScore = 0;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSave = () => {
-    // Basic validation
     if (!form.firstName.trim() || !form.lastName.trim()) {
       setMessage("First name and last name are required.");
       return;
     }
-    setProfile({ ...form, avatar: profile.avatar }); // updates the whole site
+    setProfile({ ...form, avatar: profile.avatar });
     setMessage("Changes saved.");
     notify("Your profile was updated.");
   };
@@ -28,7 +26,6 @@ function ProfilePage({ profile, setProfile, notify }) {
     setMessage("");
   };
 
-  // Change profile photo: FileReader turns the image into text so it can be saved
   const handleAvatar = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -46,7 +43,7 @@ function ProfilePage({ profile, setProfile, notify }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-12">
-      {/* LEFT: profile card (shows the saved profile) */}
+      {}
       <div className="card p-4 text-center lg:col-span-3">
         <div className="relative mx-auto mb-2 inline-block">
           {profile.avatar ? (
@@ -56,7 +53,7 @@ function ProfilePage({ profile, setProfile, notify }) {
               <i className="bi bi-person-fill"></i>
             </div>
           )}
-          {/* The camera badge is a label for a hidden file input */}
+          {}
           <label className="absolute bottom-0 right-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-outline bg-sidebar text-xs text-mint">
             <i className="bi bi-camera-fill"></i>
             <input type="file" accept="image/*" className="hidden" onChange={handleAvatar} />
@@ -85,7 +82,7 @@ function ProfilePage({ profile, setProfile, notify }) {
         </div>
       </div>
 
-      {/* RIGHT: edit form (controlled inputs) */}
+      {}
       <div className="card p-4 lg:col-span-9">
         <h6 className="font-bold">Profile Settings</h6>
         <p className="mb-3 text-sm text-muted">Update your personal information.</p>

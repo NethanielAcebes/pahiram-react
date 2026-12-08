@@ -1,4 +1,3 @@
-// Fallback icon by category (items can also have their own icon)
 const categoryIcons = {
   Tech: "bi-laptop",
   Academics: "bi-mortarboard-fill",
@@ -14,7 +13,6 @@ function Chip({ icon, text }) {
   );
 }
 
-// Everything comes in through props: data to show and functions to call
 function ItemCard({
   name, description, category, icon, date, time, location, badge,
   actionLabel, doneLabel, active, onAction, removeLabel, onRemove,
@@ -38,7 +36,7 @@ function ItemCard({
         <Chip icon="bi-geo-alt-fill" text={location} />
       </div>
 
-      {/* Main button (Request to Borrow / Fulfill Request). active decides which label shows */}
+      {}
       {actionLabel && (
         <button
           onClick={onAction}
@@ -52,7 +50,7 @@ function ItemCard({
         </button>
       )}
 
-      {/* Cancel button for things you posted or accepted */}
+      {}
       {onRemove && (
         <button
           onClick={onRemove}

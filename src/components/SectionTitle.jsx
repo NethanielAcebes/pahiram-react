@@ -1,4 +1,3 @@
-// Section heading with the little number badge
 function SectionTitle({ title, count }) {
   return (
     <h6 className="mb-2 font-bold">

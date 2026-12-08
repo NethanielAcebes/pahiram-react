@@ -7,7 +7,7 @@ function EmptyState({ icon, title, text, buttonLabel, onButtonClick }) {
       <h6 className="mb-1 font-bold">{title}</h6>
       <p className="mb-2 text-sm text-muted">{text}</p>
 
-      {/* The button only shows if a buttonLabel was passed in */}
+      {}
       {buttonLabel && (
         <button
           onClick={onButtonClick}

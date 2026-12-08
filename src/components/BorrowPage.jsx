@@ -8,7 +8,6 @@ import ItemCard from "./ItemCard";
 import RequestModal from "./RequestModal";
 import { categories } from "../data";
 
-// availableItems = items other members offered. requests = mine
 function BorrowPage({ availableItems, nameOf, requests, borrowing, addRequest, cancelRequest, toggleBorrow }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");

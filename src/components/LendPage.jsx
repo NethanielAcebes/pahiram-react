@@ -8,7 +8,6 @@ import ItemCard from "./ItemCard";
 import RequestModal from "./RequestModal";
 import { categories } from "../data";
 
-// communityRequests = requests other members posted. offers = mine
 function LendPage({ offers, communityRequests, nameOf, fulfilling, addOffer, cancelOffer, toggleFulfill }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");

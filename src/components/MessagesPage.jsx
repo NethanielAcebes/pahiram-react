@@ -7,19 +7,17 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
 
   const keyFor = (peer) => chatKey(email, peer.email);
 
-  // Peers you already have a chat with (including ones who messaged you first)
   const conversations = peers.filter((p) => chats[keyFor(p)]);
   const activePeer = peers.find((p) => p.email === activeChat);
   const messages = activePeer ? chats[keyFor(activePeer)] || [] : [];
 
-  // Scroll to the newest message whenever one is added
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [messages.length, activeChat]);
 
   const handleSend = (e) => {
     e.preventDefault();
-    if (!text.trim()) return; // basic validation: no empty messages
+    if (!text.trim()) return; 
     sendMessage(activePeer, text.trim());
     setText("");
   };
@@ -68,7 +66,7 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
           )}
         </div>
 
-        {/* Right box: the chat */}
+        {}
         <div className="card flex h-[calc(100vh-11rem)] min-h-80 flex-col overflow-hidden lg:col-span-9">
           {!activePeer ? (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
@@ -101,7 +99,7 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
                 ))}
               </div>
 
-              {/* Controlled input: the text lives in state */}
+              {}
               <form onSubmit={handleSend} className="flex gap-2 border-t border-cardline p-3">
                 <input
                   value={text}

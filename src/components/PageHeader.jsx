@@ -1,4 +1,3 @@
-// Title + subtitle on the left, optional mint button on the right
 function PageHeader({ title, subtitle, actionLabel, onAction }) {
   return (
     <div className="mb-4 flex flex-wrap items-start justify-between gap-2">

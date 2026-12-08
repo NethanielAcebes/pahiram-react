@@ -1,8 +1,6 @@
 function DashboardPage({ onNavigate, profile, notifications, offers, requests, borrowing, fulfilling }) {
-  // Pickups coming up = what you're borrowing + what you're lending
   const schedule = [...borrowing, ...fulfilling];
 
-  // The three number boxes now show real counts
   const stats = [
     { icon: "bi-box2-heart-fill", label: "Active Lends", count: fulfilling.length, page: "Lend" },
     { icon: "bi-hand-index-thumb-fill", label: "Active Borrows", count: borrowing.length, page: "Borrow" },
@@ -11,7 +9,7 @@ function DashboardPage({ onNavigate, profile, notifications, offers, requests, b
 
   return (
     <div>
-      {/* Banner: the name comes from the profile, so it changes when you edit it */}
+      {}
       <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[1.25rem] bg-linear-to-br from-mint to-mint-end p-6 text-mint-ink">
         <div>
           <h4 className="mb-1 text-2xl font-bold">Hey there, {profile.firstName}!</h4>
@@ -28,7 +26,7 @@ function DashboardPage({ onNavigate, profile, notifications, offers, requests, b
       </section>
 
       <div className="mb-4 grid gap-4 md:grid-cols-2">
-        {/* Recent Activity: the latest notifications */}
+        {}
         <div className="card p-4">
           <div className="mb-4 flex items-center justify-between">
             <h6 className="font-bold"><i className="bi bi-bell-fill mr-2"></i>Recent Activity</h6>
@@ -45,7 +43,7 @@ function DashboardPage({ onNavigate, profile, notifications, offers, requests, b
           )}
         </div>
 
-        {/* Upcoming Schedule: pickups from your active transactions */}
+        {}
         <div className="card p-4">
           <div className="mb-4 flex items-center justify-between">
             <h6 className="font-bold"><i className="bi bi-calendar-event mr-2"></i>Upcoming Schedule</h6>
@@ -66,7 +64,7 @@ function DashboardPage({ onNavigate, profile, notifications, offers, requests, b
         </div>
       </div>
 
-      {/* Number boxes: click one to open that page */}
+      {}
       <div className="grid gap-4 md:grid-cols-3">
         {stats.map((s) => (
           <button key={s.label} onClick={() => onNavigate(s.page)} className="card py-4 text-center">

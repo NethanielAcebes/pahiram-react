@@ -3,22 +3,19 @@ import { useState } from "react";
 const inputClass = "w-full rounded-md border border-line bg-page px-3 py-1.5 text-sm outline-none focus:border-mint";
 
 function LoginPage({ onLogin }) {
-  // Controlled form: first and last name are separate fields
   const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "" });
   const [error, setError] = useState("");
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = (e) => {
-    e.preventDefault(); // stop the page from reloading
+    e.preventDefault(); 
 
-    // Basic validation
     if (!form.email.includes("@") || form.password.length < 6) {
       setError("Enter a valid email and a password with at least 6 characters.");
       return;
     }
 
-    // App checks the email. It returns an error message, or "" if it worked
     const result = onLogin(form.firstName, form.lastName, form.email);
     if (result) setError(result);
   };

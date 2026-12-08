@@ -36,7 +36,6 @@ const pages = {
 };
 
 function App() {
-  // SAVED in the browser: still here after a refresh
   const [users, setUsers] = useLocalStorage("pahiram-users", samplePeers);
   const [currentEmail, setCurrentEmail] = useLocalStorage("pahiram-current", null);
   const [allOffers, setAllOffers] = useLocalStorage("pahiram-offers", sampleOffers);
@@ -46,38 +45,33 @@ function App() {
   const [chats, setChats] = useLocalStorage("pahiram-chats", {});
   const [theme, setTheme] = useLocalStorage("pahiram-theme", "Dark");
 
-  // NOT saved: only matters while the page is open
   const [page, setPage] = useState("Dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [activeChat, setActiveChat] = useState(null);
   const [deleted, setDeleted] = useState(false);
 
-  // useEffect: whenever the theme changes, put it on the <html> tag (the CSS reads it)
   useEffect(() => {
     document.documentElement.dataset.theme = theme.toLowerCase();
   }, [theme]);
 
-  // Who is logged in, and the lists filtered for them
   const profile = users.find((u) => u.email === currentEmail);
   const email = profile ? profile.email : null;
 
-  const offers = allOffers.filter((o) => o.owner === email); // my offers
-  const requests = allRequests.filter((r) => r.owner === email); // my requests
-  const availableItems = allOffers.filter((o) => o.owner !== email); // offered by others
-  const communityRequests = allRequests.filter((r) => r.owner !== email); // requested by others
+  const offers = allOffers.filter((o) => o.owner === email);
+  const requests = allRequests.filter((r) => r.owner === email);
+  const availableItems = allOffers.filter((o) => o.owner !== email);
+  const communityRequests = allRequests.filter((r) => r.owner !== email);
   const borrowing = deals.filter((d) => d.user === email && d.type === "borrow").map((d) => d.item);
   const fulfilling = deals.filter((d) => d.user === email && d.type === "fulfill").map((d) => d.item);
   const notifications = allNotifications.filter((n) => n.user === email);
-  const peers = users.filter((u) => u.email !== email); // everyone else is a peer
+  const peers = users.filter((u) => u.email !== email);
 
-  // Name of the owner of an item (looked up, so it updates if they change their profile)
   const nameOf = (ownerEmail) => {
     const user = users.find((u) => u.email === ownerEmail);
     return user ? fullName(user) : "Unknown member";
   };
 
-  // Adds a notification for someone (default: me). A toast pops up if it's for me
   const notify = (text, to = email) => {
     const id = Date.now() + Math.random();
     setAllNotifications((prev) => [{ id, user: to, text }, ...prev]);
@@ -90,22 +84,18 @@ function App() {
   const clearNotifications = () =>
     setAllNotifications(allNotifications.filter((n) => n.user !== email));
 
-  // Update my profile (everything that shows my name reads it from users)
   const setProfile = (updated) =>
     setUsers(users.map((u) => (u.email === email ? { ...u, ...updated } : u)));
 
-  // Login: returns "" if it worked, or an error message
   const login = (firstName, lastName, loginEmail) => {
     const clean = loginEmail.trim().toLowerCase();
 
-    // Existing account: just log in
     if (users.some((u) => u.email === clean)) {
       setCurrentEmail(clean);
       setPage("Dashboard");
       return "";
     }
 
-    // New email: both names are required
     if (!firstName.trim() || !lastName.trim()) {
       return "New email: enter your first and last name to create your account.";
     }
@@ -125,41 +115,12 @@ function App() {
     return "";
   };
 
-    // Existing account: just log in
-    if (users.some((u) => u.email === clean)) {
-      setCurrentEmail(clean);
-      setPage("Dashboard");
-      return "";
-    }
-
-    // New email: create the account (this is how people get added to Peers)
-    const parts = name.trim().split(/\s+/).filter(Boolean);
-    if (parts.length < 2) {
-      return "New email: enter your first and last name to create your account.";
-    }
-    const newUser = {
-      email: clean,
-      firstName: parts[0],
-      lastName: parts.slice(1).join(" "),
-      major: "Information Technology",
-      bio: "",
-      avatar: null,
-      joined: new Date().toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }),
-    };
-    setUsers([...users, newUser]);
-    setCurrentEmail(clean);
-    setPage("Dashboard");
-    notify(`Welcome to Pahiram, ${newUser.firstName}!`, clean);
-    return "";
-  };
-
   const logout = () => {
     setCurrentEmail(null);
     setMenuOpen(false);
     setActiveChat(null);
   };
 
-  // Removes the account and everything that belongs to it
   const deleteAccount = () => {
     setAllOffers(allOffers.filter((o) => o.owner !== email));
     setAllRequests(allRequests.filter((r) => r.owner !== email));
@@ -192,7 +153,6 @@ function App() {
     notify(`You cancelled your offer for “${item.name}”.`);
   };
 
-  // Borrow an item someone offered (the owner gets a notification too)
   const toggleBorrow = (item) => {
     const id = `borrow-${item.id}-${email}`;
     if (deals.some((d) => d.id === id)) {
@@ -206,7 +166,6 @@ function App() {
     }
   };
 
-  // Fulfill a request someone posted (the requester gets a notification too)
   const toggleFulfill = (item) => {
     const id = `fulfill-${item.id}-${email}`;
     if (deals.some((d) => d.id === id)) {
@@ -220,7 +179,6 @@ function App() {
     }
   };
 
-  // Messages between two real accounts
   const startChat = (peer) => {
     const key = chatKey(email, peer.email);
     setChats((prev) => (prev[key] ? prev : { ...prev, [key]: [] }));
@@ -238,7 +196,6 @@ function App() {
 
     add(email, text);
 
-    // Sample peers reply by themselves after a short pause
     if (peer.sample) {
       setTimeout(() => {
         add(peer.email, autoReplies[Math.floor(Math.random() * autoReplies.length)]);
@@ -249,7 +206,6 @@ function App() {
     }
   };
 
-  // Everything the pages might need
   const shared = {
     onNavigate: setPage,
     theme, setTheme, profile, setProfile, notify, nameOf, email, peers,
@@ -259,7 +215,6 @@ function App() {
     onDeleteAccount: deleteAccount,
   };
 
-  // After deleting an account
   if (deleted) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
@@ -280,7 +235,6 @@ function App() {
     );
   }
 
-  // Nobody logged in: show the login screen instead of the app
   if (!profile) {
     return <LoginPage onLogin={login} />;
   }
@@ -303,8 +257,7 @@ function App() {
           onClear={clearNotifications}
         />
         <main className="p-6">
-          {/* .map() renders every page, but only the current one is visible.
-              Hidden pages keep their state */}
+          {}
           {Object.entries(pages).map(([name, Page]) => (
             <div key={name} hidden={page !== name}>
               <Page {...shared} />
@@ -313,7 +266,6 @@ function App() {
         </main>
       </div>
 
-      {/* Toast: pops up for 3 seconds on every notification */}
       {toast && (
         <div className="card fixed bottom-4 right-4 z-50 max-w-xs px-4 py-3 text-sm shadow-lg">
           <i className="bi bi-bell-fill mr-2 text-mint"></i>
@@ -322,5 +274,6 @@ function App() {
       )}
     </div>
   );
+}
 
 export default App;
