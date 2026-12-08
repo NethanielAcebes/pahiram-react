@@ -24,15 +24,18 @@ const redButton = "rounded-full border border-red-400 py-1.5 text-sm font-semibo
 // Everything it shows and does comes in as props:
 //   actionLabel, cancelLabel, active, onAction = the Request or Fulfill button, and its Cancel version
 //   removeLabel, onRemove = the Cancel button for things I posted
+//   completeLabel, onComplete = the "Mark as Returned" button
 //   ownerName, onMessage = the Message button
 function ItemCard({
   name, description, category, icon, date, time, location, badge,
   actionLabel, cancelLabel, active, onAction,
   removeLabel, onRemove,
+  completeLabel, onComplete,
   ownerName, onMessage,
 }) {
-  // This remembers if the "Are you sure?" pop-up is open.
+  // These remember if each "Are you sure?" pop-up is open.
   const [confirming, setConfirming] = useState(false);
+  const [confirmingDone, setConfirmingDone] = useState(false);
 
   // This runs after you press "Yes, cancel".
   // If I borrowed or fulfilled the item, it undoes that. Otherwise, it removes the item I posted.
@@ -40,6 +43,12 @@ function ItemCard({
     setConfirming(false);
     if (active) onAction();
     else onRemove();
+  };
+
+  // This runs after you confirm the item is returned or completed.
+  const confirmComplete = () => {
+    setConfirmingDone(false);
+    onComplete();
   };
 
   return (
@@ -65,6 +74,13 @@ function ItemCard({
         {actionLabel && !active && (
           <button onClick={onAction} className="rounded-full bg-mint py-1.5 text-sm font-semibold text-mint-ink hover:bg-mint-hover">
             {actionLabel}
+          </button>
+        )}
+
+        {/* Borrowed or fulfilled: this button confirms it's done. It asks first. */}
+        {onComplete && (
+          <button onClick={() => setConfirmingDone(true)} className="rounded-full bg-mint py-1.5 text-sm font-semibold text-mint-ink hover:bg-mint-hover">
+            {completeLabel}
           </button>
         )}
 
@@ -96,6 +112,18 @@ function ItemCard({
         cancelLabel="Keep it"
         onConfirm={confirmCancel}
         onCancel={() => setConfirming(false)}
+      />
+
+      {/* This is the pop-up that confirms the item is done. It raises the trust score. */}
+      <ConfirmModal
+        open={confirmingDone}
+        tone="good"
+        title="Confirm this?"
+        text={`Mark “${name}” as done? Your trust score will go up.`}
+        confirmLabel="Yes, it's done"
+        cancelLabel="Not yet"
+        onConfirm={confirmComplete}
+        onCancel={() => setConfirmingDone(false)}
       />
     </div>
   );

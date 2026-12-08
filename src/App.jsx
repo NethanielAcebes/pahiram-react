@@ -38,6 +38,10 @@ const pages = {
   Settings: SettingsPage,
 };
 
+// This gives today's date as text, like "8 Dec 2026".
+const today = () =>
+  new Date().toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
+
 // App is the main file. It keeps all the data the pages share
 // and sends it down to them as props. This is called "lifting state up".
 function App() {
@@ -74,8 +78,9 @@ function App() {
   const requests = allRequests.filter((r) => r.owner === email); // requests I posted
   const availableItems = allOffers.filter((o) => o.owner !== email); // items offered by others
   const communityRequests = allRequests.filter((r) => r.owner !== email); // requests posted by others
-  const borrowing = deals.filter((d) => d.user === email && d.type === "borrow").map((d) => d.item);
-  const fulfilling = deals.filter((d) => d.user === email && d.type === "fulfill").map((d) => d.item);
+  // "Active" means not returned yet.
+  const borrowing = deals.filter((d) => d.user === email && d.type === "borrow" && !d.returned).map((d) => d.item);
+  const fulfilling = deals.filter((d) => d.user === email && d.type === "fulfill" && !d.returned).map((d) => d.item);
   const notifications = allNotifs.filter((n) => n.user === email);
   const peers = users.filter((u) => u.email !== email); // everyone except me
 
@@ -85,15 +90,48 @@ function App() {
     return user ? fullName(user) : "Unknown member";
   };
 
+  // Trust score: each completed transaction adds 20 points, up to 100.
+  // It counts the ones I finished, and the ones other people finished with me.
+  const doneDeals = deals.filter((d) => d.returned);
+  const myDone = doneDeals.filter((d) => d.user === email);
+  const doneWithMe = doneDeals.filter((d) => d.item.owner === email);
+  const trustScore = Math.min(100, (myDone.length + doneWithMe.length) * 20);
+  const borrowedCount = myDone.filter((d) => d.type === "borrow").length;
+  const fulfilledCount = myDone.filter((d) => d.type === "fulfill").length;
+
+  // This builds the Transaction History list for the Profile page, newest first.
+  const history = doneDeals
+    .filter((d) => d.user === email || d.item.owner === email)
+    .map((d) => {
+      const iDidIt = d.user === email;
+      let text;
+      if (d.type === "borrow") {
+        text = iDidIt
+          ? `You returned “${d.item.name}” to ${nameOf(d.item.owner)}.`
+          : `${nameOf(d.user)} returned your “${d.item.name}”.`;
+      } else {
+        text = iDidIt
+          ? `You fulfilled ${nameOf(d.item.owner)}'s request for “${d.item.name}”.`
+          : `${nameOf(d.user)} fulfilled your request for “${d.item.name}”.`;
+      }
+      return { id: d.id, text, date: d.doneDate };
+    })
+    .reverse();
+
   // This adds a notification. If it's for me, a small pop-up message also shows for 3 seconds.
+  // New notifications start as unread (read: false).
   const notify = (text, to = email) => {
     const id = Date.now() + Math.random();
-    setAllNotifs((prev) => [{ id, user: to, text }, ...prev]);
+    setAllNotifs((prev) => [{ id, user: to, text, read: false }, ...prev]);
     if (to === email) {
       setToast({ id, text });
       setTimeout(() => setToast((now) => (now && now.id === id ? null : now)), 3000);
     }
   };
+
+  // This marks all my notifications as seen, so the red number goes away.
+  const markNotifsRead = () =>
+    setAllNotifs((prev) => prev.map((n) => (n.user === email ? { ...n, read: true } : n)));
 
   // This saves changes to my profile.
   const setProfile = (changes) =>
@@ -122,7 +160,7 @@ function App() {
       major: "Information Technology",
       bio: "",
       avatar: null,
-      joined: new Date().toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }),
+      joined: today(),
     };
     setUsers([...users, newUser]);
     setCurrentEmail(clean);
@@ -199,6 +237,22 @@ function App() {
     }
   };
 
+  // This confirms that an item was returned (or a request was completed).
+  // The deal is marked as done, so it moves to the history and raises the trust score.
+  const completeDeal = (type, item) => {
+    const id = `${type}-${item.id}-${email}`;
+    setDeals(
+      deals.map((d) =>
+        d.id === id ? { ...d, id: `${id}-done-${Date.now()}`, returned: true, doneDate: today() } : d
+      )
+    );
+    notify(`You confirmed “${item.name}” as done. Your trust score went up!`);
+    notify(
+      `${profile.firstName} ${type === "borrow" ? "returned your" : "fulfilled your request for"} “${item.name}”. Your trust score went up!`,
+      item.owner
+    );
+  };
+
   // This opens a chat with someone. If the chat is new, it creates it first.
   const startChat = (peer) => {
     const key = chatKey(email, peer.email);
@@ -223,13 +277,22 @@ function App() {
     notify(`${profile.firstName} sent you a message.`, peer.email);
   };
 
+  // This deletes a whole chat with one person.
+  const deleteChat = (peer) => {
+    const key = chatKey(email, peer.email);
+    setChats(Object.fromEntries(Object.entries(chats).filter(([k]) => k !== key)));
+    setActiveChat(null);
+    notify(`You deleted your chat with ${fullName(peer)}.`);
+  };
+
   // This is everything the pages can use. It gets sent down to them as props.
   const shared = {
     onNavigate: setPage,
     theme, setTheme, profile, setProfile, notify, nameOf, email, peers,
     offers, requests, availableItems, communityRequests, borrowing, fulfilling, notifications,
-    addRequest, cancelRequest, addOffer, cancelOffer, toggleBorrow, toggleFulfill,
-    chats, activeChat, setActiveChat, startChat, messageOwner, sendMessage,
+    addRequest, cancelRequest, addOffer, cancelOffer, toggleBorrow, toggleFulfill, completeDeal,
+    trustScore, history, borrowedCount, fulfilledCount,
+    chats, activeChat, setActiveChat, startChat, messageOwner, sendMessage, deleteChat,
     onDeleteAccount: deleteAccount,
   };
 
@@ -270,6 +333,7 @@ function App() {
           onMenuClick={() => setMenuOpen(true)}
           notifications={notifications}
           onClear={() => setAllNotifs(allNotifs.filter((n) => n.user !== email))}
+          onMarkRead={markNotifsRead}
         />
         <main className="p-6">
           {/* This draws every page, but only shows the current one.

@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { fullName, initials, chatKey } from "../data";
+import ConfirmModal from "./ConfirmModal";
 
 // This is the Messages page. The left side lists my chats and the right side shows the open chat.
 // Messages are saved, so they are still here after a refresh.
-function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveChat, sendMessage }) {
-  // This remembers the message being typed, and lets me scroll the message list.
+function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveChat, sendMessage, deleteChat }) {
+  // This remembers the message being typed, and if the delete pop-up is open.
   const [text, setText] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const listRef = useRef(null);
 
   // These find the people I have a chat with, and the chat that is open right now.
@@ -25,6 +27,12 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
     if (!text.trim()) return;
     sendMessage(activePeer, text.trim());
     setText("");
+  };
+
+  // This runs after I confirm that I want to delete the chat.
+  const handleDelete = () => {
+    deleteChat(activePeer);
+    setConfirmDelete(false);
   };
 
   return (
@@ -79,9 +87,15 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
             </div>
           ) : (
             <>
-              <div className="border-b border-cardline px-4 py-3">
-                <div className="font-bold">{fullName(activePeer)}</div>
-                <div className="text-xs text-muted">{activePeer.major}</div>
+              {/* The chat header has the person's name and a button to delete the chat. */}
+              <div className="flex items-center justify-between border-b border-cardline px-4 py-3">
+                <div>
+                  <div className="font-bold">{fullName(activePeer)}</div>
+                  <div className="text-xs text-muted">{activePeer.major}</div>
+                </div>
+                <button onClick={() => setConfirmDelete(true)} className="text-sm text-red-400 hover:underline">
+                  <i className="bi bi-trash-fill mr-1"></i>Delete chat
+                </button>
               </div>
 
               {/* My messages are green and on the right. Their messages are gray and on the left. */}
@@ -107,6 +121,17 @@ function MessagesPage({ onNavigate, email, peers, chats, activeChat, setActiveCh
                 />
                 <button type="submit" className="rounded-full bg-mint px-4 py-1.5 text-sm font-semibold text-mint-ink hover:bg-mint-hover">Send</button>
               </form>
+
+              {/* This is the "Are you sure?" pop-up for deleting the chat. */}
+              <ConfirmModal
+                open={confirmDelete}
+                title="Delete this chat?"
+                text={`This removes your conversation with ${fullName(activePeer)}.`}
+                confirmLabel="Yes, delete"
+                cancelLabel="Keep it"
+                onConfirm={handleDelete}
+                onCancel={() => setConfirmDelete(false)}
+              />
             </>
           )}
         </div>

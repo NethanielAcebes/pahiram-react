@@ -6,11 +6,11 @@ const labelClass = "mb-1 block text-sm font-semibold";
 
 // This is the Profile page. The profile is kept in App,
 // so when I save here, the Dashboard, Settings, and Peers update too.
-function ProfilePage({ profile, setProfile, notify }) {
+// The trust score, the counts, and the history also come from App.
+function ProfilePage({ profile, setProfile, notify, trustScore, history, borrowedCount, fulfilledCount }) {
   // This remembers what is typed in the form, and the message under it.
   const [form, setForm] = useState(profile);
   const [message, setMessage] = useState("");
-  const trustScore = 0;
 
   // This updates the right box every time you type.
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -72,19 +72,22 @@ function ProfilePage({ profile, setProfile, notify }) {
         <span className="mb-2 inline-block rounded bg-[#051b11] px-2 py-0.5 text-xs text-[#75b798]">{profile.major}</span>
         <p className="mb-2 text-left text-sm text-muted">{profile.bio}</p>
 
+        {/* These counts go up every time I confirm a return or a completed request. */}
         <div className="mb-3 rounded-xl bg-tertiary p-2 text-left text-sm">
-          <div className="flex justify-between"><span>Items Fulfilled</span><span>0</span></div>
-          <div className="flex justify-between"><span>Items Borrowed</span><span>0</span></div>
+          <div className="flex justify-between"><span>Items Fulfilled</span><span>{fulfilledCount}</span></div>
+          <div className="flex justify-between"><span>Items Borrowed</span><span>{borrowedCount}</span></div>
         </div>
 
-        {/* This is the trust score with its progress bar. */}
+        {/* This is the trust score with its progress bar. Each completed transaction adds 20 points. */}
         <div className="rounded-xl border border-line p-3">
           <div className="mb-1 text-sm font-bold text-muted">TRUST SCORE</div>
           <div className="text-3xl font-bold">{trustScore}<small className="text-base text-muted">/100</small></div>
           <div className="my-2 h-2 overflow-hidden rounded-full bg-tertiary">
             <div className="h-full bg-green-600" style={{ width: `${trustScore}%` }}></div>
           </div>
-          <small className="text-muted">No ratings yet</small>
+          <small className="text-muted">
+            {trustScore === 0 ? "No ratings yet" : "Based on completed transactions"}
+          </small>
         </div>
       </div>
 
@@ -123,8 +126,20 @@ function ProfilePage({ profile, setProfile, notify }) {
           <button onClick={handleSave} className="rounded-full bg-mint px-4 py-1 text-sm font-semibold text-mint-ink hover:bg-mint-hover">Save Changes</button>
         </div>
 
+        {/* This is the list of completed transactions, newest first. */}
         <h6 className="font-bold">Transaction History</h6>
-        <p className="my-4 text-center text-sm text-muted">No transaction history yet.</p>
+        {history.length === 0 ? (
+          <p className="my-4 text-center text-sm text-muted">No transaction history yet.</p>
+        ) : (
+          <ul className="mt-2 space-y-2 text-sm">
+            {history.map((h) => (
+              <li key={h.id} className="flex justify-between gap-3 rounded-lg bg-tertiary px-3 py-2">
+                <span>{h.text}</span>
+                <span className="shrink-0 text-muted">{h.date}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

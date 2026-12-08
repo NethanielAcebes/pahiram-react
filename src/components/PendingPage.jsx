@@ -8,7 +8,7 @@ import ItemCard from "./ItemCard";
 function PendingPage({
   onNavigate, nameOf, messageOwner,
   offers, requests, borrowing, fulfilling, communityRequests,
-  cancelOffer, cancelRequest, toggleBorrow, toggleFulfill,
+  cancelOffer, cancelRequest, toggleBorrow, toggleFulfill, completeDeal,
 }) {
   const activeCount = borrowing.length + fulfilling.length;
 
@@ -40,7 +40,8 @@ function PendingPage({
         </CardGrid>
       )}
 
-      {/* These are the items I'm borrowing or lending right now. Each one has a Message button. */}
+      {/* These are the items I'm borrowing or lending right now.
+          Each one can be marked as done, cancelled, or messaged. */}
       <SectionTitle title="Active Transactions" count={activeCount} />
       {activeCount === 0 ? (
         <EmptyState icon="bi-inbox-fill" title="No active transactions" text="Borrow an item or fulfill a request to see it here." />
@@ -49,6 +50,7 @@ function PendingPage({
           {borrowing.map((b) => (
             <ItemCard
               key={`b-${b.id}`} {...b} badge="Borrowing"
+              completeLabel="Mark as Returned" onComplete={() => completeDeal("borrow", b)}
               removeLabel="Cancel" onRemove={() => toggleBorrow(b)}
               ownerName={nameOf(b.owner)} onMessage={() => messageOwner(b.owner)}
             />
@@ -56,6 +58,7 @@ function PendingPage({
           {fulfilling.map((f) => (
             <ItemCard
               key={`f-${f.id}`} {...f} badge="Lending"
+              completeLabel="Mark as Completed" onComplete={() => completeDeal("fulfill", f)}
               removeLabel="Cancel" onRemove={() => toggleFulfill(f)}
               ownerName={nameOf(f.owner)} onMessage={() => messageOwner(f.owner)}
             />
